@@ -3,7 +3,7 @@ uvicorn
 pydantic
 groq
 python-dotenv
-pinecone-client
+pinecone
 sentence-transformers
 rank-bm25
 joblib
