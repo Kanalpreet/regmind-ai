@@ -25,6 +25,8 @@ def create_embeddings(chunks):
 
             "page_number": chunk["page_number"],
 
+            "page_end": chunk.get("page_end", chunk["page_number"]),
+
             "chunk_text": text,
 
             "embedding": embedding,

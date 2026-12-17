@@ -1,0 +1,41 @@
+{
+  "experiment": "Baseline /detect-conflict, current prompt and retrieval, C02-C06",
+  "run_utc": "2026-12-17T14:11:03.739358+00:00",
+  "groq_calls_made": 1,
+  "model_configured": "llama-3.1-8b-instant",
+  "temperature_in_code": 0.1,
+  "groq_sdk_version": "1.2.0",
+  "sdk_retries": "disabled for this run (max_retries=0) to guarantee at most five calls",
+  "retrieval": "dual_retrieve(query, top_k=5, retrieve_internal=False) -> Pinecone 'rbi' namespace, vector only",
+  "pinecone_index": "regmind-ai (rbi: 329 vectors, paragraph-aware chunks)",
+  "project_code_modified": false,
+  "python": "3.12.6",
+  "label_note": "validated_label comes from the PDF review in this session; ground_truth.json is unchanged and still holds its original labels.",
+  "cases": [
+    {
+      "case_id": "C02",
+      "validated_label": "ALIGNED",
+      "expected_conflict": false,
+      "parse_status": "NO_RESPONSE",
+      "verdict_matches_expected": null,
+      "error": "NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.1-8b-instant` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",
+      "timestamp_request_utc": "2026-12-17T14:11:03.353692+00:00",
+      "predicted_conflict": null,
+      "predicted_risk_level": null,
+      "retrieved_ids": [
+        "rbi_15",
+        "rbi_16",
+        "rbi_14",
+        "rbi_17",
+        "rbi_234"
+      ],
+      "retrieved_pages": [
+        5,
+        6,
+        5,
+        6,
+        79
+      ]
+    }
+  ]
+}

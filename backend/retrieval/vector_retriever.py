@@ -107,6 +107,11 @@ def retrieve_chunks(
 
                 "page_number": match["metadata"]["page_number"],
 
+                "page_end": match["metadata"].get(
+                    "page_end",
+                    match["metadata"]["page_number"]
+                ),
+
                 "topic": match["metadata"].get("topic"),
 
                 "chunk_type": match["metadata"].get("chunk_type"),

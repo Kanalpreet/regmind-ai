@@ -1,169 +1,382 @@
-import React from "react";
-import "../App.css";
 import { Link } from "react-router-dom";
+
+import {
+  ShieldCheck,
+  Database,
+  FileText,
+  Search,
+  Cpu,
+  ArrowRight,
+  BrainCircuit,
+  CheckCircle2,
+} from "lucide-react";
+
+import "../styles/Home.css";
+
+const metrics = [
+  {
+    icon: <FileText size={24} />,
+    value: "329",
+    title: "RBI Knowledge Base",
+    subtitle: "Indexed chunks of the RBI KYC Master Direction",
+  },
+  {
+    icon: <Database size={24} />,
+    value: "117",
+    title: "Internal Policies",
+    subtitle: "Indexed internal policy chunks",
+  },
+  {
+    icon: <Search size={24} />,
+    value: "Hybrid",
+    title: "Retrieval Engine",
+    subtitle: "Dense + BM25 Search",
+  },
+  {
+    icon: <Cpu size={24} />,
+    value: "Groq",
+    title: "AI Engine",
+    subtitle: "openai/gpt-oss-120b",
+  },
+];
 
 const Home = () => {
   return (
-    <div className="landing-page">
+    <div className="home-page">
 
-      {/* HERO SECTION */}
-      <section className="hero">
+      {/* ======================================================
+                          HERO SECTION
+      ======================================================= */}
 
-        <div className="hero-grid"></div>
+      <section className="hero-section">
 
-        <div className="hero-left">
+        <div className="hero-grid">
 
-          <div className="status-badge">
-            <div className="status-dot"></div>
-            SYSTEM ONLINE
+          {/* LEFT */}
+
+          <div className="hero-left">
+
+            <div className="hero-badge">
+
+              <ShieldCheck size={16} />
+
+              <span>Enterprise Regulatory Intelligence</span>
+
+            </div>
+
+            <h1>
+
+              AI-Powered
+              <span> Regulatory Compliance</span>
+              <br />
+              for Modern Enterprises
+
+            </h1>
+
+            <p>
+
+              RegMind AI enables financial institutions to
+              analyse RBI regulations, compare internal
+              compliance policies, detect conflicts, and
+              generate explainable AI-backed decisions
+              using Hybrid Retrieval and Risk Intelligence.
+
+            </p>
+
+            <div className="hero-actions">
+
+              <Link to="/ask-ai">
+
+                <button className="primary-btn">
+
+                  Launch Ask AI
+
+                  <ArrowRight size={18} />
+
+                </button>
+
+              </Link>
+
+              <Link to="/conflict-detection">
+
+                <button className="secondary-btn">
+
+                  Detect Conflicts
+
+                </button>
+
+              </Link>
+
+            </div>
+
           </div>
 
-          <h1>
-           RegMind AI
-          </h1>
-         
+          {/* RIGHT */}
 
-          <p>
-           RegMind AI is an AI-powered compliance intelligence platform that uses Hybrid RAG, comparative AI reasoning, and risk analysis to evaluate regulatory guidance against internal compliance policies, detect conflicts, identify compliance gaps, and provide actionable insights before they become business risks.
-          </p>
+          <div className="hero-right">
 
-          <div className="hero-actions">
-            <Link to="/ask-ai">
-              <button className="primary-btn">Ask AI</button>
-            </Link>
-            <Link to="/detect-conflict">
-              <button className="secondary-btn">Conflict Detection</button>
-            </Link>
+            <div className="ai-status-card">
+
+              <div className="card-header">
+
+                <BrainCircuit size={22} />
+
+                <div>
+
+                  <h3>AI Engine Components</h3>
+
+                  <span>Configured stack (not a live health check)</span>
+
+                </div>
+
+              </div>
+
+              <div className="status-list">
+
+                <div className="status-item">
+
+                  <CheckCircle2 size={18} />
+
+                  <span>Groq LLM (gpt-oss-120b)</span>
+
+                </div>
+
+                <div className="status-item">
+
+                  <CheckCircle2 size={18} />
+
+                  <span>Pinecone vector index</span>
+
+                </div>
+
+                <div className="status-item">
+
+                  <CheckCircle2 size={18} />
+
+                  <span>Hybrid retrieval (vector + BM25)</span>
+
+                </div>
+
+                <div className="status-item">
+
+                  <CheckCircle2 size={18} />
+
+                  <span>Keyword risk classifier (experimental)</span>
+
+                </div>
+
+              </div>
+
+              <div className="status-divider"></div>
+
+              <div className="engine-stats">
+
+                <div>
+
+                  <strong>329</strong>
+
+                  <span>RBI Chunks</span>
+
+                </div>
+
+                <div>
+
+                  <strong>117</strong>
+
+                  <span>Policy Chunks</span>
+
+                </div>
+
+                <div>
+
+                  <strong>4</strong>
+
+                  <span>Conflict Labels</span>
+
+                </div>
+
+              </div>
+
+            </div>
+
           </div>
 
         </div>
-
-        {/* DASHBOARD CARD — RIGHT SIDE */}
-        <div className="hero-right">
-  <div className="dashboard-card">
-    <div className="dashboard-card-header">
-      <span>RegMind AI Analysis Preview</span>
-      <span className="live-badge">
-        Live
-      </span>
-    </div>
-    {/* Query */}
-    <div className="preview-section">
-      <div className="preview-label">
-        Query
-      </div>
-      <div className="preview-content">
-        KYC Verification Process
-      </div>
-    </div>
-    {/* Sources */}
-    <div className="preview-section">
-      <div className="preview-label">
-        Sources Retrieved
-      </div>
-      <div className="preview-content">
-        Regulatory Guidance on Customer Verification
-        <br />
-        Internal Customer Onboarding SOP
-      </div>
-    </div>
-    {/* Findings */}
-    <div className="preview-section">
-      <div className="preview-label">
-        AI Findings
-      </div>
-      <div className="preview-content">
-        ✓ Video KYC permitted for low-risk customers
-        <br />
-        <br />
-        ⚠ Internal SOP requires mandatory physical verification
-      </div>
-    </div>
-    {/* Risk */}
-    <div className="dashboard-row">
-      <span>Conflict Status</span>
-      <span className="val-medium">
-        Medium Risk
-      </span>
-    </div>
-    {/* References */}
-    <div className="preview-section">
-      <div className="preview-label">
-        References
-      </div>
-      <div className="preview-content">
-        Customer Verification Guidance – Page 14
-        <br />
-        Internal SOP – Section 3.2
-      </div>
-    </div>
-  </div>
-</div>
 
       </section>
 
-      {/* FEATURES */}
-      <section className="features-section">
-        <div className="section-header">
-          <span>CORE FEATURES</span>
-          <h2>Enterprise Compliance Infrastructure</h2>
+      {/* ======================================================
+                        PLATFORM METRICS
+      ======================================================= */}
+
+      <section className="metrics-section">
+
+        <div className="metrics-grid">
+
+          {metrics.map((metric) => (
+
+            <div
+              className="metric-card"
+              key={metric.title}
+            >
+
+              <div className="metric-icon">
+
+                {metric.icon}
+
+              </div>
+
+              <h2>{metric.value}</h2>
+
+              <h4>{metric.title}</h4>
+
+              <p>{metric.subtitle}</p>
+
+            </div>
+
+          ))}
+
         </div>
-        <div className="features-grid">
-          <div className="feature-card">
-            <div className="feature-icon"></div>
-            <h3>Hybrid RAG Retrieval</h3>
-            <p>BM25 and dense vector retrieval work together for precise compliance search.</p>
-          </div>
-          <div className="feature-card">
-            <div className="feature-icon"></div>
-            <h3>Dual Collection Analysis</h3>
-            <p>Compare regulatory guidance with internal SOPs simultaneously using AI reasoning.</p>
-          </div>
-          <div className="feature-card">
-            <div className="feature-icon"></div>
-            <h3>LLM Reasoning Engine</h3>
-            <p>Powered by Groq and Llama models for advanced comparative compliance intelligence.</p>
-          </div>
-          <div className="feature-card">
-            <div className="feature-icon"></div>
-            <h3>Risk Classification</h3>
-            <p>Detects policy conflicts and categorizes them into structured risk levels.</p>
-          </div>
-        </div>
+
       </section>
 
-      {/* WORKFLOW */}
-      <section className="workflow-section">
-        <div className="section-header center">
-          <span>WORKFLOW</span>
-          <h2>How RegMind AI Works</h2>
-        </div>
-        <div className="workflow-grid">
-          <div className="workflow-card">
-            <div className="step">01</div>
-            <h3>Upload Documents</h3>
-            <p>Upload regulatory documents and internal compliance SOPs.</p>
-          </div>
-          <div className="workflow-card">
-            <div className="step">02</div>
-            <h3>AI Retrieval</h3>
-            <p>Hybrid retrieval fetches relevant clauses from both sources.</p>
-          </div>
-          <div className="workflow-card">
-            <div className="step">03</div>
-            <h3>Comparative Analysis</h3>
-            <p>AI compares compliance rules and identifies contradictions.</p>
-          </div>
-          <div className="workflow-card">
-            <div className="step">04</div>
-            <h3>Risk Reporting</h3>
-            <p>Structured conflict reports with risk level and references.</p>
-          </div>
-        </div>
-      </section>
+   
+
+      {/* Next Part Starts Here */}
 
     </div>
   );
 };
 
 export default Home;
+      {/* ======================================================
+                        QUICK ACTIONS
+      ======================================================= */}
+
+      <section className="quick-actions-section">
+
+        <div className="section-header">
+
+          <span>WORKSPACE</span>
+
+          <h2>Choose Your AI Workspace</h2>
+
+          <p>
+            Start an AI-powered compliance analysis, ask regulatory
+            questions, or detect conflicts between RBI regulations
+            and internal organisational policies.
+          </p>
+
+        </div>
+
+        <div className="actions-grid">
+
+          {/* ==========================================
+                    ASK AI
+          ========================================== */}
+
+          <Link
+            to="/ask-ai"
+            className="action-card"
+          >
+
+            <div className="action-top">
+
+              <div className="action-icon">
+
+                <BrainCircuit size={28} />
+
+              </div>
+
+              <span className="action-tag">
+
+                AI Assistant
+
+              </span>
+
+            </div>
+
+            <h3>
+
+              Ask RegMind AI
+
+            </h3>
+
+            <p>
+
+              Interact with RBI regulations using
+              conversational AI powered by Hybrid
+              Retrieval and source-backed reasoning.
+
+            </p>
+
+            <div className="action-footer">
+
+              <span>
+
+                Launch Workspace
+
+              </span>
+
+              <ArrowRight size={18} />
+
+            </div>
+
+          </Link>
+
+          {/* ==========================================
+                  CONFLICT DETECTION
+          ========================================== */}
+
+          <Link
+            to="/conflict-detection"
+            className="action-card"
+          >
+
+            <div className="action-top">
+
+              <div className="action-icon">
+
+                <ShieldCheck size={28} />
+
+              </div>
+
+              <span className="action-tag">
+
+                Risk Intelligence
+
+              </span>
+
+            </div>
+
+            <h3>
+
+              Detect Policy Conflicts
+
+            </h3>
+
+            <p>
+
+              Upload internal compliance documents and
+              automatically identify conflicts against
+              RBI regulations with explainable AI.
+
+            </p>
+
+            <div className="action-footer">
+
+              <span>
+
+                Start Analysis
+
+              </span>
+
+              <ArrowRight size={18} />
+
+            </div>
+
+          </Link>
+
+        </div>
+
+      </section>

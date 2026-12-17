@@ -1,0 +1,1624 @@
+/* ==========================================================
+   REGMIND AI
+   HOME PAGE
+   PART 1
+========================================================== */
+
+/* ===========================
+   Root
+=========================== */
+
+.home-page{
+    min-height:100vh;
+    position:relative;
+    overflow:hidden;
+    color:#F5F7FA;
+}
+
+
+/* ===========================
+   Ambient Background
+=========================== */
+
+.home-page::before{
+
+    content:"";
+
+    position:fixed;
+
+    inset:0;
+
+    pointer-events:none;
+
+    background:
+        radial-gradient(
+            circle at 10% 15%,
+            rgba(108,141,255,.10),
+            transparent 32%
+        ),
+        radial-gradient(
+            circle at 90% 10%,
+            rgba(44,182,255,.08),
+            transparent 30%
+        );
+
+    z-index:-1;
+}
+
+.home-page::after{
+
+    content:"";
+
+    position:fixed;
+
+    inset:0;
+
+    pointer-events:none;
+
+    background-image:
+        linear-gradient(
+            rgba(255,255,255,.02) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(255,255,255,.02) 1px,
+            transparent 1px
+        );
+
+    background-size:42px 42px;
+
+    mask-image:
+        linear-gradient(
+            to bottom,
+            black,
+            transparent 75%
+        );
+
+    z-index:-1;
+}
+
+
+/* ===========================
+   Shared Sections
+=========================== */
+
+.hero-section,
+.metrics-section,
+.capabilities-section,
+.quick-actions-section,
+.overview-section,
+.pipeline-section,
+.highlight-section{
+
+    width:100%;
+
+    margin-bottom:80px;
+}
+
+
+/* ===========================
+   Hero
+=========================== */
+
+.hero-section{
+
+    position:relative;
+
+    padding-top:20px;
+}
+
+.hero-grid{
+
+    position:absolute;
+
+    inset:0;
+
+    pointer-events:none;
+}
+
+.hero-content{
+
+    display:grid;
+
+    grid-template-columns:
+        1.2fr
+        .8fr;
+
+    gap:48px;
+
+    align-items:center;
+}
+
+
+/* ===========================
+   Hero Left
+=========================== */
+
+.hero-left{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:24px;
+}
+
+
+/* ===========================
+   Status Badge
+=========================== */
+
+.status-badge{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    width:max-content;
+
+    padding:10px 16px;
+
+    border-radius:999px;
+
+    border:1px solid rgba(108,141,255,.18);
+
+    background:rgba(17,19,23,.70);
+
+    backdrop-filter:blur(14px);
+
+    color:#C8D5EA;
+
+    font-size:.78rem;
+
+    font-weight:600;
+}
+
+
+/* ===========================
+   Status Dot
+=========================== */
+
+.status-badge .status-dot{
+
+    width:8px;
+    height:8px;
+
+    border-radius:50%;
+
+    background:#57C785;
+
+    box-shadow:
+        0 0 12px rgba(87,199,133,.85);
+
+    animation:statusPulse 2s infinite;
+}
+
+
+/* ===========================
+   Hero Title
+=========================== */
+
+.hero-left h1{
+
+    margin:0;
+
+    font-size:clamp(
+        3rem,
+        5vw,
+        4.6rem
+    );
+
+    line-height:1.05;
+
+    letter-spacing:-.05em;
+
+    font-weight:800;
+}
+
+.hero-left h1 span{
+
+    color:#6C8DFF;
+}
+
+
+/* ===========================
+   Hero Description
+=========================== */
+
+.hero-left p{
+
+    max-width:640px;
+
+    margin:0;
+
+    color:#9FB0C9;
+
+    font-size:1rem;
+
+    line-height:1.9;
+}
+
+
+/* ===========================
+   Hero Buttons
+=========================== */
+
+.hero-actions{
+
+    display:flex;
+
+    gap:16px;
+
+    flex-wrap:wrap;
+}
+
+.primary-btn,
+.secondary-btn{
+
+    border:none;
+
+    cursor:pointer;
+
+    padding:14px 24px;
+
+    border-radius:12px;
+
+    font-size:.9rem;
+
+    font-weight:600;
+
+    transition:.3s;
+}
+
+.primary-btn{
+
+    color:#fff;
+
+    background:
+        linear-gradient(
+            135deg,
+            #6C8DFF,
+            #4B63D9
+        );
+
+    box-shadow:
+        0 14px 32px
+        rgba(108,141,255,.28);
+}
+
+.primary-btn:hover{
+
+    transform:
+        translateY(-2px);
+
+    box-shadow:
+        0 20px 40px
+        rgba(108,141,255,.35);
+}
+
+.secondary-btn{
+
+    color:#D6E2F2;
+
+    background:transparent;
+
+    border:1px solid
+        rgba(255,255,255,.08);
+}
+
+.secondary-btn:hover{
+
+    background:
+        rgba(255,255,255,.05);
+
+    border-color:
+        rgba(108,141,255,.25);
+}
+
+
+/* ===========================
+   Hero Right
+=========================== */
+
+.hero-right{
+
+    display:flex;
+
+    justify-content:flex-end;
+}
+
+
+/* ===========================
+   Preview Card
+=========================== */
+
+.preview-card{
+
+    width:100%;
+
+    max-width:430px;
+
+    padding:26px;
+
+    border-radius:22px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(20,24,32,.95),
+            rgba(11,14,20,.98)
+        );
+
+    border:1px solid
+        rgba(108,141,255,.14);
+
+    backdrop-filter:blur(20px);
+
+    box-shadow:
+        0 25px 60px
+        rgba(0,0,0,.35);
+}
+
+.preview-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:24px;
+
+    color:#C7D5EB;
+
+    font-weight:600;
+}
+
+.live-chip{
+
+    padding:5px 10px;
+
+    border-radius:999px;
+
+    background:
+        rgba(87,199,133,.12);
+
+    color:#57C785;
+
+    font-size:.72rem;
+
+    font-weight:700;
+}
+
+.preview-item{
+
+    margin-bottom:20px;
+}
+
+.preview-item label{
+
+    display:block;
+
+    margin-bottom:8px;
+
+    color:#8092AF;
+
+    font-size:.72rem;
+
+    text-transform:uppercase;
+
+    letter-spacing:.08em;
+}
+
+.preview-item strong{
+
+    color:#fff;
+
+    font-size:1rem;
+}
+
+.preview-item p{
+
+    margin:0;
+
+    color:#B6C5DB;
+
+    line-height:1.7;
+}
+
+.risk-banner{
+
+    margin-top:24px;
+
+    padding:14px;
+
+    border-radius:12px;
+
+    font-weight:600;
+
+    text-align:center;
+}
+
+.risk-banner.medium{
+
+    background:
+        rgba(255,170,0,.12);
+
+    color:#FFC75A;
+
+    border:1px solid
+        rgba(255,170,0,.20);
+}
+/* ==========================================================
+   REGMIND AI
+   HOME PAGE
+   PART 1
+========================================================== */
+
+/* ===========================
+   Root
+=========================== */
+
+.home-page{
+    min-height:100vh;
+    position:relative;
+    overflow:hidden;
+    color:#F5F7FA;
+}
+
+
+/* ===========================
+   Ambient Background
+=========================== */
+
+.home-page::before{
+
+    content:"";
+
+    position:fixed;
+
+    inset:0;
+
+    pointer-events:none;
+
+    background:
+        radial-gradient(
+            circle at 10% 15%,
+            rgba(108,141,255,.10),
+            transparent 32%
+        ),
+        radial-gradient(
+            circle at 90% 10%,
+            rgba(44,182,255,.08),
+            transparent 30%
+        );
+
+    z-index:-1;
+}
+
+.home-page::after{
+
+    content:"";
+
+    position:fixed;
+
+    inset:0;
+
+    pointer-events:none;
+
+    background-image:
+        linear-gradient(
+            rgba(255,255,255,.02) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(255,255,255,.02) 1px,
+            transparent 1px
+        );
+
+    background-size:42px 42px;
+
+    mask-image:
+        linear-gradient(
+            to bottom,
+            black,
+            transparent 75%
+        );
+
+    z-index:-1;
+}
+
+
+/* ===========================
+   Shared Sections
+=========================== */
+
+.hero-section,
+.metrics-section,
+.capabilities-section,
+.quick-actions-section,
+.overview-section,
+.pipeline-section,
+.highlight-section{
+
+    width:100%;
+
+    margin-bottom:80px;
+}
+
+
+/* ===========================
+   Hero
+=========================== */
+
+.hero-section{
+
+    position:relative;
+
+    padding-top:20px;
+}
+
+.hero-grid{
+
+    position:absolute;
+
+    inset:0;
+
+    pointer-events:none;
+}
+
+.hero-content{
+
+    display:grid;
+
+    grid-template-columns:
+        1.2fr
+        .8fr;
+
+    gap:48px;
+
+    align-items:center;
+}
+
+
+/* ===========================
+   Hero Left
+=========================== */
+
+.hero-left{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:24px;
+}
+
+
+/* ===========================
+   Status Badge
+=========================== */
+
+.status-badge{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    width:max-content;
+
+    padding:10px 16px;
+
+    border-radius:999px;
+
+    border:1px solid rgba(108,141,255,.18);
+
+    background:rgba(17,19,23,.70);
+
+    backdrop-filter:blur(14px);
+
+    color:#C8D5EA;
+
+    font-size:.78rem;
+
+    font-weight:600;
+}
+
+
+/* ===========================
+   Status Dot
+=========================== */
+
+.status-badge .status-dot{
+
+    width:8px;
+    height:8px;
+
+    border-radius:50%;
+
+    background:#57C785;
+
+    box-shadow:
+        0 0 12px rgba(87,199,133,.85);
+
+    animation:statusPulse 2s infinite;
+}
+
+
+/* ===========================
+   Hero Title
+=========================== */
+
+.hero-left h1{
+
+    margin:0;
+
+    font-size:clamp(
+        3rem,
+        5vw,
+        4.6rem
+    );
+
+    line-height:1.05;
+
+    letter-spacing:-.05em;
+
+    font-weight:800;
+}
+
+.hero-left h1 span{
+
+    color:#6C8DFF;
+}
+
+
+/* ===========================
+   Hero Description
+=========================== */
+
+.hero-left p{
+
+    max-width:640px;
+
+    margin:0;
+
+    color:#9FB0C9;
+
+    font-size:1rem;
+
+    line-height:1.9;
+}
+
+
+/* ===========================
+   Hero Buttons
+=========================== */
+
+.hero-actions{
+
+    display:flex;
+
+    gap:16px;
+
+    flex-wrap:wrap;
+}
+
+.primary-btn,
+.secondary-btn{
+
+    border:none;
+
+    cursor:pointer;
+
+    padding:14px 24px;
+
+    border-radius:12px;
+
+    font-size:.9rem;
+
+    font-weight:600;
+
+    transition:.3s;
+}
+
+.primary-btn{
+
+    color:#fff;
+
+    background:
+        linear-gradient(
+            135deg,
+            #6C8DFF,
+            #4B63D9
+        );
+
+    box-shadow:
+        0 14px 32px
+        rgba(108,141,255,.28);
+}
+
+.primary-btn:hover{
+
+    transform:
+        translateY(-2px);
+
+    box-shadow:
+        0 20px 40px
+        rgba(108,141,255,.35);
+}
+
+.secondary-btn{
+
+    color:#D6E2F2;
+
+    background:transparent;
+
+    border:1px solid
+        rgba(255,255,255,.08);
+}
+
+.secondary-btn:hover{
+
+    background:
+        rgba(255,255,255,.05);
+
+    border-color:
+        rgba(108,141,255,.25);
+}
+
+
+/* ===========================
+   Hero Right
+=========================== */
+
+.hero-right{
+
+    display:flex;
+
+    justify-content:flex-end;
+}
+
+
+/* ===========================
+   Preview Card
+=========================== */
+
+.preview-card{
+
+    width:100%;
+
+    max-width:430px;
+
+    padding:26px;
+
+    border-radius:22px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(20,24,32,.95),
+            rgba(11,14,20,.98)
+        );
+
+    border:1px solid
+        rgba(108,141,255,.14);
+
+    backdrop-filter:blur(20px);
+
+    box-shadow:
+        0 25px 60px
+        rgba(0,0,0,.35);
+}
+
+.preview-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:24px;
+
+    color:#C7D5EB;
+
+    font-weight:600;
+}
+
+.live-chip{
+
+    padding:5px 10px;
+
+    border-radius:999px;
+
+    background:
+        rgba(87,199,133,.12);
+
+    color:#57C785;
+
+    font-size:.72rem;
+
+    font-weight:700;
+}
+
+.preview-item{
+
+    margin-bottom:20px;
+}
+
+.preview-item label{
+
+    display:block;
+
+    margin-bottom:8px;
+
+    color:#8092AF;
+
+    font-size:.72rem;
+
+    text-transform:uppercase;
+
+    letter-spacing:.08em;
+}
+
+.preview-item strong{
+
+    color:#fff;
+
+    font-size:1rem;
+}
+
+.preview-item p{
+
+    margin:0;
+
+    color:#B6C5DB;
+
+    line-height:1.7;
+}
+
+.risk-banner{
+
+    margin-top:24px;
+
+    padding:14px;
+
+    border-radius:12px;
+
+    font-weight:600;
+
+    text-align:center;
+}
+
+.risk-banner.medium{
+
+    background:
+        rgba(255,170,0,.12);
+
+    color:#FFC75A;
+
+    border:1px solid
+        rgba(255,170,0,.20);
+}
+/* ==========================================================
+   REGMIND AI
+   HOME PAGE
+   PART 3
+========================================================== */
+
+
+/* ===========================
+   System Overview
+=========================== */
+
+.overview-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(4,1fr);
+
+    gap:24px;
+}
+
+.overview-card{
+
+    position:relative;
+
+    padding:28px;
+
+    border-radius:20px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(18,22,30,.95),
+            rgba(10,13,18,.98)
+        );
+
+    border:1px solid rgba(108,141,255,.12);
+
+    overflow:hidden;
+
+    transition:.35s;
+}
+
+.overview-card:hover{
+
+    transform:translateY(-6px);
+
+    border-color:rgba(108,141,255,.30);
+
+    box-shadow:
+        0 18px 38px rgba(0,0,0,.30);
+}
+
+.overview-card::before{
+
+    content:"";
+
+    position:absolute;
+
+    top:0;
+    left:0;
+
+    width:4px;
+    height:100%;
+
+    background:
+        linear-gradient(
+            180deg,
+            #6C8DFF,
+            #4B63D9
+        );
+}
+
+.overview-card span{
+
+    display:inline-flex;
+
+    width:42px;
+    height:42px;
+
+    align-items:center;
+    justify-content:center;
+
+    border-radius:12px;
+
+    background:rgba(108,141,255,.15);
+
+    color:#6C8DFF;
+
+    font-weight:700;
+
+    margin-bottom:20px;
+}
+
+.overview-card h3{
+
+    margin:0 0 14px;
+
+    color:#F5F7FA;
+
+    font-size:1.15rem;
+}
+
+.overview-card p{
+
+    margin:0;
+
+    color:#A7B7CF;
+
+    line-height:1.8;
+}
+
+
+/* ===========================
+   Pipeline
+=========================== */
+
+.pipeline-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(4,1fr);
+
+    gap:28px;
+
+    margin-top:50px;
+}
+
+.pipeline-step{
+
+    position:relative;
+
+    text-align:center;
+
+    padding:28px 20px;
+
+    border-radius:20px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(19,23,31,.95),
+            rgba(10,13,18,.98)
+        );
+
+    border:1px solid rgba(108,141,255,.12);
+
+    transition:.35s;
+}
+
+.pipeline-step:hover{
+
+    transform:translateY(-6px);
+
+    border-color:rgba(108,141,255,.30);
+}
+
+.pipeline-number{
+
+    width:64px;
+    height:64px;
+
+    margin:0 auto 20px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    border-radius:50%;
+
+    background:
+        linear-gradient(
+            135deg,
+            #6C8DFF,
+            #4B63D9
+        );
+
+    color:#fff;
+
+    font-size:1.1rem;
+
+    font-weight:700;
+
+    box-shadow:
+        0 14px 30px rgba(108,141,255,.25);
+}
+
+.pipeline-step h3{
+
+    margin:0 0 14px;
+
+    color:#F5F7FA;
+
+    font-size:1.1rem;
+}
+
+.pipeline-step p{
+
+    margin:0;
+
+    color:#A7B7CF;
+
+    line-height:1.8;
+}
+
+
+/* ===========================
+   Highlight Section
+=========================== */
+
+.highlight-card{
+
+    display:grid;
+
+    grid-template-columns:1.3fr .9fr;
+
+    gap:40px;
+
+    padding:40px;
+
+    border-radius:28px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(20,24,32,.96),
+            rgba(10,13,18,.98)
+        );
+
+    border:1px solid rgba(108,141,255,.14);
+
+    overflow:hidden;
+
+    position:relative;
+}
+
+.highlight-card::before{
+
+    content:"";
+
+    position:absolute;
+
+    width:320px;
+    height:320px;
+
+    right:-120px;
+    top:-120px;
+
+    border-radius:50%;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(108,141,255,.18),
+            transparent 70%
+        );
+}
+
+.highlight-left{
+
+    position:relative;
+
+    z-index:2;
+}
+
+.highlight-tag{
+
+    display:inline-flex;
+
+    padding:8px 14px;
+
+    border-radius:999px;
+
+    background:rgba(108,141,255,.12);
+
+    color:#86A8FF;
+
+    font-size:.72rem;
+
+    font-weight:700;
+
+    letter-spacing:.08em;
+
+    margin-bottom:20px;
+}
+
+.highlight-left h2{
+
+    margin:0 0 20px;
+
+    font-size:2.4rem;
+
+    line-height:1.2;
+
+    letter-spacing:-.04em;
+
+    color:#F5F7FA;
+}
+
+.highlight-left p{
+
+    margin:0;
+
+    color:#A7B7CF;
+
+    line-height:1.9;
+
+    max-width:620px;
+}
+
+
+/* ===========================
+   Stats
+=========================== */
+
+.highlight-right{
+
+    display:grid;
+
+    grid-template-columns:repeat(2,1fr);
+
+    gap:20px;
+
+    position:relative;
+
+    z-index:2;
+}
+
+.highlight-stat{
+
+    padding:24px;
+
+    border-radius:18px;
+
+    background:
+        rgba(255,255,255,.03);
+
+    border:1px solid rgba(255,255,255,.05);
+
+    text-align:center;
+}
+
+.highlight-stat strong{
+
+    display:block;
+
+    margin-bottom:10px;
+
+    font-size:2rem;
+
+    color:#6C8DFF;
+}
+
+.highlight-stat span{
+
+    color:#A7B7CF;
+
+    font-size:.82rem;
+
+    line-height:1.6;
+}
+/* ==========================================================
+   REGMIND AI
+   HOME PAGE
+   PART 4
+========================================================== */
+
+
+/* ===========================
+   Large Tablets
+=========================== */
+
+@media (max-width:1200px){
+
+    .hero-content{
+
+        grid-template-columns:1fr;
+
+        gap:40px;
+    }
+
+    .hero-right{
+
+        justify-content:flex-start;
+    }
+
+    .preview-card{
+
+        max-width:100%;
+    }
+
+    .metrics-grid{
+
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .overview-grid{
+
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .pipeline-grid{
+
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .highlight-card{
+
+        grid-template-columns:1fr;
+
+        gap:32px;
+    }
+
+}
+
+
+/* ===========================
+   Tablets
+=========================== */
+
+@media (max-width:992px){
+
+    .capabilities-grid{
+
+        grid-template-columns:1fr;
+    }
+
+    .actions-grid{
+
+        grid-template-columns:1fr;
+    }
+
+    .highlight-right{
+
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .hero-left h1{
+
+        font-size:3rem;
+    }
+
+    .section-header h2{
+
+        font-size:2rem;
+    }
+
+}
+
+
+/* ===========================
+   Mobile
+=========================== */
+
+@media (max-width:768px){
+
+    .hero-section,
+    .metrics-section,
+    .capabilities-section,
+    .quick-actions-section,
+    .overview-section,
+    .pipeline-section,
+    .highlight-section{
+
+        margin-bottom:60px;
+    }
+
+    .hero-content{
+
+        gap:30px;
+    }
+
+    .hero-left{
+
+        gap:20px;
+    }
+
+    .hero-left h1{
+
+        font-size:2.4rem;
+
+        line-height:1.15;
+    }
+
+    .hero-left p{
+
+        font-size:.95rem;
+    }
+
+    .hero-actions{
+
+        flex-direction:column;
+
+        align-items:stretch;
+    }
+
+    .primary-btn,
+    .secondary-btn{
+
+        width:100%;
+    }
+
+    .metrics-grid{
+
+        grid-template-columns:1fr;
+    }
+
+    .overview-grid{
+
+        grid-template-columns:1fr;
+    }
+
+    .pipeline-grid{
+
+        grid-template-columns:1fr;
+    }
+
+    .highlight-right{
+
+        grid-template-columns:1fr;
+    }
+
+    .section-header h2{
+
+        font-size:1.75rem;
+    }
+
+    .highlight-left h2{
+
+        font-size:2rem;
+    }
+
+    .preview-card{
+
+        padding:22px;
+    }
+
+}
+
+
+/* ===========================
+   Small Mobile
+=========================== */
+
+@media (max-width:480px){
+
+    .hero-left h1{
+
+        font-size:2rem;
+    }
+
+    .section-header h2{
+
+        font-size:1.55rem;
+    }
+
+    .status-badge{
+
+        font-size:.72rem;
+
+        padding:8px 14px;
+    }
+
+    .metric-card{
+
+        padding:20px;
+    }
+
+    .capability-card{
+
+        padding:22px;
+    }
+
+    .action-card{
+
+        flex-direction:column;
+
+        text-align:center;
+
+        padding:22px;
+    }
+
+    .action-icon{
+
+        width:60px;
+        height:60px;
+
+        font-size:1.6rem;
+    }
+
+    .overview-card{
+
+        padding:22px;
+    }
+
+    .pipeline-step{
+
+        padding:24px 18px;
+    }
+
+    .highlight-card{
+
+        padding:26px;
+    }
+
+}
+
+
+/* ===========================
+   Animations
+=========================== */
+
+@keyframes statusPulse{
+
+    0%{
+
+        transform:scale(1);
+
+        opacity:1;
+    }
+
+    50%{
+
+        transform:scale(.75);
+
+        opacity:.55;
+    }
+
+    100%{
+
+        transform:scale(1);
+
+        opacity:1;
+    }
+
+}
+
+@keyframes fadeUp{
+
+    from{
+
+        opacity:0;
+
+        transform:
+            translateY(20px);
+
+    }
+
+    to{
+
+        opacity:1;
+
+        transform:none;
+
+    }
+
+}
+
+.hero-section,
+.metrics-section,
+.capabilities-section,
+.quick-actions-section,
+.overview-section,
+.pipeline-section,
+.highlight-section{
+
+    animation:fadeUp .6s ease both;
+}
+
+
+/* ===========================
+   Scrollbar
+=========================== */
+
+::-webkit-scrollbar{
+
+    width:10px;
+}
+
+::-webkit-scrollbar-track{
+
+    background:#0B0F15;
+}
+
+::-webkit-scrollbar-thumb{
+
+    background:#2A3446;
+
+    border-radius:999px;
+}
+
+::-webkit-scrollbar-thumb:hover{
+
+    background:#42516A;
+}
+
+
+/* ===========================
+   Accessibility
+=========================== */
+
+@media (prefers-reduced-motion:reduce){
+
+    *,
+    *::before,
+    *::after{
+
+        animation:none !important;
+
+        transition:none !important;
+
+        scroll-behavior:auto !important;
+    }
+
+}

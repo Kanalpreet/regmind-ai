@@ -32,12 +32,12 @@
     {
         "id": "C06",
         "label": "STRICTER",
-        "internal_clause": "High-risk customer accounts shall be reviewed every three months."
+        "internal_clause": "High-risk customer account shall be reviewed every three months."
     },
     {
         "id": "C07",
         "label": "ALIGNED",
-        "internal_clause": "Periodic KYC updation shall be performed every 2 years for high-risk customers, 8 years for medium-risk customers, and 10 years for low-risk customers."
+        "internal_clause": "Periodic KYC updation shall be performed every 2 year for high-risk customers, 8 years for medium-risk customers, and 10 years for low-risk customers."
     },
     {
         "id": "C08",

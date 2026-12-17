@@ -12,7 +12,9 @@ PINECONE_INDEX = "regmind-ai"
 # =========================
 # COLLECTIONS
 # =========================
-GROQ_MODEL = "llama-3.1-8b-instant"
+# Single model for every LLM workflow (answer generation, question rewriting,
+# conflict detection). llama-3.1-8b-instant is no longer available to this key.
+GROQ_MODEL = "openai/gpt-oss-120b"
 REGULATION_COLLECTION = "external_regulations"
 POLICY_COLLECTION = "internal_policies"
 

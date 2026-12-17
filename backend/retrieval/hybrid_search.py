@@ -9,7 +9,14 @@ from backend.retrieval.fusion import reciprocal_rank_fusion
 # HYBRID SEARCH
 # =========================================
 
-def hybrid_search(query):
+def hybrid_search(query, top_k=5):
+    """
+    Vector + BM25 retrieval fused with Reciprocal Rank Fusion.
+
+    Each retriever still returns its own top 5 (unchanged), so RRF scores
+    are exactly as before. top_k only limits how many fused chunks are
+    returned: 5 by default; pass another number, or None for all.
+    """
 
     # =====================================
     # VECTOR RETRIEVAL (RBI NAMESPACE)
@@ -42,4 +49,8 @@ def hybrid_search(query):
         bm25_results
     )
 
-    return fused_results
+    if top_k is None:
+
+        return fused_results
+
+    return fused_results[:top_k]

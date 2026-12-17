@@ -23,7 +23,7 @@ const AskAI = () => {
       setLoading(true);
       setError("");
 
-      const response = await askAI(query,sessionId);
+      const response = await askAI(sessionId, query);
 
       setResult(response);
 
@@ -135,8 +135,18 @@ const AskAI = () => {
 
       <div className="result-top">
 
-        <div className="verified-pill">
-          VERIFIED AI ANALYSIS
+        <div
+          className="verified-pill"
+          style={
+            result?.grounded
+              ? undefined
+              : { background: "rgba(245,158,11,0.15)", color: "#b45309" }
+          }
+          title="Grounding means the answer cites source IDs that exist in the retrieved RBI evidence. It is not a check of legal correctness."
+        >
+          {result?.grounded
+            ? `CITES ${result?.cited_source_ids?.length} RETRIEVED RBI SOURCE${result?.cited_source_ids?.length === 1 ? "" : "S"}`
+            : "NOT GROUNDED: VERIFY MANUALLY"}
         </div>
 
         <div
@@ -145,7 +155,7 @@ const AskAI = () => {
           )}`}
         >
 
-          {result?.risk_analysis?.risk_level || "Low"} Risk
+          Keyword classifier: {result?.risk_analysis?.risk_level || "Low"} risk (experimental)
 
         </div>
 
@@ -254,7 +264,8 @@ const AskAI = () => {
                 marginTop: "4px"
               }}
             >
-              {item.document}
+              {item.source_id ? `[${item.source_id}] ` : ""}{item.document}
+              {item.cited ? " · cited in answer" : ""}
             </p>
 
             <p
@@ -264,7 +275,8 @@ const AskAI = () => {
                 marginTop: "2px"
               }}
             >
-              Page {item.page}
+              {item.page_range ?? `Page ${item.page}`}
+              {item.clause_marker ? ` · clause ${item.clause_marker}` : ""}
             </p>
 
           </div>
@@ -280,6 +292,19 @@ const AskAI = () => {
     )}
 
   </div>
+
+  {result?.invalid_citations?.length > 0 && (
+    <p style={{ marginTop: "10px", fontSize: "13px", color: "#b45309" }}>
+      The model cited source IDs that were not retrieved and were ignored:{" "}
+      {result.invalid_citations.join(", ")}
+    </p>
+  )}
+
+  {result?.validation_errors?.length > 0 && (
+    <p style={{ marginTop: "10px", fontSize: "13px", color: "#b91c1c" }}>
+      The model response could not be validated, so it is shown as raw text.
+    </p>
+  )}
 
 </div>
       
@@ -346,8 +371,15 @@ const AskAI = () => {
     </div>
 
     <div className="evaluation-row">
-      <span>Offline Model Accuracy</span>
-      <strong>{result?.model_accuracy}</strong>
+      <span>LLM</span>
+      <strong>{result?.llm_model ?? "--"}</strong>
+    </div>
+
+    <div className="evaluation-row">
+      <span>Sources Cited</span>
+      <strong>
+        {result?.cited_source_ids?.length ?? 0} of {result?.retrieved_chunks ?? "--"}
+      </strong>
     </div>
 
   </div>
@@ -358,7 +390,7 @@ const AskAI = () => {
 
     <div>
 
-      <strong>Confidence</strong>
+      <strong>Keyword Classifier Confidence (experimental)</strong>
 
       <p
         style={{

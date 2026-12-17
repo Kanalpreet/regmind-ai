@@ -1,0 +1,171 @@
+{
+  "description": "Validated subset of ground_truth.json for /detect-conflict. Only cases whose label is supported by the RBI KYC Master Direction (updated 14 Aug 2025, data/raw/rbi_kyc.pdf) are included. ground_truth.json is unchanged.",
+  "source_document": "data/raw/rbi_kyc.pdf",
+  "labels": [
+    "CONFLICT",
+    "STRICTER",
+    "ALIGNED",
+    "UNCLEAR"
+  ],
+  "validation_method": "Manual reading of the RBI PDF during development (2026-12-17). Not a legal review.",
+  "caveat": "11 cases with one CONFLICT. Too small and imbalanced for accuracy claims; use as a regression check.",
+  "clauses": [
+    {
+      "id": "C01",
+      "label": "STRICTER",
+      "original_label": "CONFLICT",
+      "label_changed": true,
+      "internal_clause": "Video Customer Identification Process (V-CIP) shall not be used for onboarding any customer.",
+      "rbi_reference": {
+        "provision": "¶18",
+        "pages": "27"
+      },
+      "note": "V-CIP is optional ('REs may undertake V-CIP'); not using it is permitted and more conservative.",
+      "ambiguous": false
+    },
+    {
+      "id": "C02",
+      "label": "ALIGNED",
+      "original_label": "STRICTER",
+      "label_changed": true,
+      "internal_clause": "For companies, beneficial ownership shall be determined using a 10% ownership threshold.",
+      "rbi_reference": {
+        "provision": "¶3(a)(iv)(a)",
+        "pages": "5"
+      },
+      "note": "RBI: 'more than 10 percent' of shares/capital/profits. Same threshold; the clause does not state an operator.",
+      "ambiguous": true
+    },
+    {
+      "id": "C03",
+      "label": "ALIGNED",
+      "original_label": "STRICTER",
+      "label_changed": true,
+      "internal_clause": "For partnership firms, beneficial ownership shall be determined using a 10% ownership threshold.",
+      "rbi_reference": {
+        "provision": "¶3(a)(iv)(b)",
+        "pages": "5"
+      },
+      "note": "RBI: 'more than 10 percent' of capital/profits. Same threshold; the clause does not state an operator.",
+      "ambiguous": true
+    },
+    {
+      "id": "C04",
+      "label": "CONFLICT",
+      "original_label": "ALIGNED",
+      "label_changed": true,
+      "internal_clause": "For trusts, beneficial ownership shall be determined using a 15% ownership threshold.",
+      "rbi_reference": {
+        "provision": "¶3(a)(iv)(d)",
+        "pages": "6"
+      },
+      "note": "RBI: beneficiaries with '10 percent or more interest'. A 15% threshold misses 10-15% holders.",
+      "ambiguous": false
+    },
+    {
+      "id": "C05",
+      "label": "STRICTER",
+      "original_label": "STRICTER",
+      "label_changed": false,
+      "internal_clause": "For unincorporated associations, beneficial ownership shall be determined using a 10% ownership threshold.",
+      "rbi_reference": {
+        "provision": "¶3(a)(iv)(c)",
+        "pages": "6"
+      },
+      "note": "RBI: 'more than 15 percent'. A 10% threshold identifies more owners.",
+      "ambiguous": false
+    },
+    {
+      "id": "C06",
+      "label": "STRICTER",
+      "original_label": "STRICTER",
+      "label_changed": false,
+      "internal_clause": "High-risk customer account shall be reviewed every three months.",
+      "rbi_reference": {
+        "provision": "¶37(a)",
+        "pages": "39"
+      },
+      "note": "RBI: risk-categorisation review 'at least once in six months'. Quarterly review is more frequent. ¶38 (KYC updation) is a different obligation.",
+      "ambiguous": false
+    },
+    {
+      "id": "C07",
+      "label": "ALIGNED",
+      "original_label": "ALIGNED",
+      "label_changed": false,
+      "internal_clause": "Periodic KYC updation shall be performed every 2 year for high-risk customers, 8 years for medium-risk customers, and 10 years for low-risk customers.",
+      "rbi_reference": {
+        "provision": "¶38",
+        "pages": "39-40"
+      },
+      "note": "RBI periodic updation: at least once every 2 / 8 / 10 years for high / medium / low risk.",
+      "ambiguous": false
+    },
+    {
+      "id": "C08",
+      "label": "ALIGNED",
+      "original_label": "ALIGNED",
+      "label_changed": false,
+      "internal_clause": "Customer records shall be retained for five years after the business relationship ends.",
+      "rbi_reference": {
+        "provision": "¶46(b)",
+        "pages": "49"
+      },
+      "note": "RBI: records maintained for at least five years after the business relationship ends.",
+      "ambiguous": false
+    },
+    {
+      "id": "C10",
+      "label": "STRICTER",
+      "original_label": "STRICTER",
+      "label_changed": false,
+      "internal_clause": "Transactions exceeding Rs. 40,000 shall trigger an internal compliance review.",
+      "rbi_reference": {
+        "provision": "no general Rs. 40,000 trigger; only ¶24(g)",
+        "pages": "34"
+      },
+      "note": "The only Rs. 40,000 figure is in an unrelated NBFC context (¶24(g)); an extra internal review adds a control.",
+      "ambiguous": false
+    },
+    {
+      "id": "C12",
+      "label": "ALIGNED",
+      "original_label": "ALIGNED",
+      "label_changed": false,
+      "internal_clause": "Small accounts shall follow RBI limits of Rs. 1 lakh annual credits, Rs. 10,000 monthly withdrawals, and Rs. 50,000 maximum balance.",
+      "rbi_reference": {
+        "provision": "¶23",
+        "pages": "32"
+      },
+      "note": "Small account limits as stated in the RBI provision.",
+      "ambiguous": false
+    },
+    {
+      "id": "C13",
+      "label": "STRICTER",
+      "original_label": "STRICTER",
+      "label_changed": false,
+      "internal_clause": "Third-party due diligence providers shall undergo an annual compliance review.",
+      "rbi_reference": {
+        "provision": "¶14",
+        "pages": "22-23"
+      },
+      "note": "RBI requires REs to satisfy themselves about third-party due diligence; an annual review adds a control.",
+      "ambiguous": false
+    }
+  ],
+  "excluded": [
+    {
+      "id": "C09",
+      "original_label": "ALIGNED",
+      "internal_clause": "Cash Transaction Reports shall be filed for transactions exceeding Rs. 10 lakh.",
+      "reason": "The Rs. 10 lakh CTR threshold is set by the PML Rules, not by this RBI document (¶47-49, p.51 refer to the rules)."
+    },
+    {
+      "id": "C11",
+      "original_label": "ALIGNED",
+      "internal_clause": "Suspicious Transaction Reports shall be filed within seven working days.",
+      "reason": "The seven-working-day STR deadline is set by the PML Rules, not by this RBI document (¶47-49, p.51 refer to the rules)."
+    }
+  ]
+}

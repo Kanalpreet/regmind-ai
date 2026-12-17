@@ -1,218 +1,148 @@
+"""Four-label evaluation of /detect-conflict.
+
+Usage (API server must be running):
+    python -m backend.evaluation.evaluate                     # validated dataset
+    python -m backend.evaluation.evaluate --dataset original  # original labels
+
+Results go to results_4label_<dataset>.json. The original results.json
+(binary evaluation, 2026-07-18) is never overwritten.
+
+The datasets are small (11 or 13 cases). Report the counts, not an accuracy
+claim.
+"""
+
+import argparse
+import datetime
 import json
-import requests
+from collections import Counter
 from pathlib import Path
 
-
-# =========================================
-# CONFIGURATION
-# =========================================
+LABELS = ["CONFLICT", "STRICTER", "ALIGNED", "UNCLEAR"]
 
 API_URL = "http://127.0.0.1:8000/detect-conflict"
 
-GROUND_TRUTH_FILE = Path(__file__).parent / "ground_truth.json"
-
-RESULTS_FILE = Path(__file__).parent / "results.json"
-
-# =========================================
-# LOAD GROUND TRUTH
-# =========================================
-
-with open(
-    GROUND_TRUTH_FILE,
-    "r",
-    encoding="utf-8"
-) as f:
-
-    ground_truth = json.load(f)
-
-cases = ground_truth["clauses"]
-
-
-
-# =========================================
-# METRICS
-# =========================================
-
-TP = 0
-FP = 0
-TN = 0
-FN = 0
-
-results = []
-
-# =========================================
-# EVALUATE EACH TEST CASE
-# =========================================
-
-for case in cases:
-
-    print(f"Evaluating {case['id']}...")
-
-    # -------------------------------------
-    # Build API Request
-    # -------------------------------------
-
-    payload = {
-        "query": case["internal_clause"]
-    }
-
-    # -------------------------------------
-    # Call FastAPI
-    # -------------------------------------
-
-    response = requests.post(
-        API_URL,
-        json=payload
-    )
-
-    # Check request success
-
-    if response.status_code != 200:
-
-        print(f"❌ Failed on {case['id']}")
-
-        continue
-
-    prediction = response.json()
-
-    # -------------------------------------
-    # Expected Label
-    # -------------------------------------
-
-    expected_conflict = (
-        case["label"] == "CONFLICT"
-    )
-
-    # -------------------------------------
-    # Model Prediction
-    # -------------------------------------
-
-    predicted_conflict = prediction.get(
-        "conflict_detected",
-        False
-    )
-
-    # -------------------------------------
-    # Update Confusion Matrix
-    # -------------------------------------
-
-    if expected_conflict and predicted_conflict:
-
-        TP += 1
-
-        result = "TP"
-
-    elif expected_conflict and not predicted_conflict:
-
-        FN += 1
-
-        result = "FN"
-
-    elif not expected_conflict and predicted_conflict:
-
-        FP += 1
-
-        result = "FP"
-
-    else:
-
-        TN += 1
-
-        result = "TN"
-
-    # -------------------------------------
-    # Save Result
-    # -------------------------------------
-
-    results.append({
-
-        "id": case["id"],
-
-        "expected": case["label"],
-
-        "predicted": (
-            "CONFLICT"
-            if predicted_conflict
-            else "NO_CONFLICT"
-        ),
-
-        "result": result,
-
-        "risk_level": prediction.get("risk_level"),
-
-        "reason": prediction.get("reason")
-    })
-
-    # =========================================
-# CALCULATE METRICS
-# =========================================
-
-total = TP + FP + TN + FN
-
-accuracy = (TP + TN) / total if total else 0
-
-precision = TP / (TP + FP) if (TP + FP) else 0
-
-recall = TP / (TP + FN) if (TP + FN) else 0
-
-f1_score = (
-    2 * precision * recall / (precision + recall)
-    if (precision + recall)
-    else 0
-)
-
-# =========================================
-# PRINT REPORT
-# =========================================
-
-print("\n")
-print("=" * 50)
-print("RegMind AI Evaluation Report")
-print("=" * 50)
-
-print(f"Total Test Cases : {total}")
-
-print(f"True Positives   : {TP}")
-print(f"False Positives  : {FP}")
-print(f"True Negatives   : {TN}")
-print(f"False Negatives  : {FN}")
-
-print("-" * 50)
-
-print(f"Accuracy         : {accuracy:.2%}")
-print(f"Precision        : {precision:.2%}")
-print(f"Recall           : {recall:.2%}")
-print(f"F1 Score         : {f1_score:.2%}")
-
-print("=" * 50)
-
-
-
-# =========================================
-# SAVE RESULTS
-# =========================================
-
-summary = {
-    "metrics": {
-        "total_cases": total,
-        "true_positives": TP,
-        "false_positives": FP,
-        "true_negatives": TN,
-        "false_negatives": FN,
-        "accuracy": round(accuracy, 4),
-        "precision": round(precision, 4),
-        "recall": round(recall, 4),
-        "f1_score": round(f1_score, 4)
-    },
-    "predictions": results
+HERE = Path(__file__).parent
+
+DATASETS = {
+    "validated": HERE / "ground_truth_validated.json",
+    "original": HERE / "ground_truth.json",
 }
 
-with open(
-    RESULTS_FILE,
-    "w",
-    encoding="utf-8"
-) as f:
-    json.dump(summary, f, indent=4)
 
-print("\n✅ Results saved to:")
-print(RESULTS_FILE)
+def predicted_label(prediction):
+    """Classification from an API response.
+
+    Responses without a valid classification count as UNCLEAR, never as a
+    "no conflict" label.
+    """
+
+    label = prediction.get("classification")
+
+    return label if label in LABELS else "UNCLEAR"
+
+
+def score(cases, predictions):
+    """cases: list of {id, label}; predictions: {id: api_response or None}."""
+
+    rows = []
+    confusion = {e: Counter() for e in LABELS}
+    binary = Counter()
+
+    for case in cases:
+
+        expected = case["label"]
+        prediction = predictions.get(case["id"])
+
+        if prediction is None:
+            rows.append({"id": case["id"], "expected": expected, "predicted": None,
+                         "outcome": "REQUEST_FAILED"})
+            continue
+
+        predicted = predicted_label(prediction)
+        confusion[expected][predicted] += 1
+
+        exp_conflict = expected == "CONFLICT"
+        pred_conflict = predicted == "CONFLICT"
+        binary[("T" if exp_conflict == pred_conflict else "F") + ("P" if pred_conflict else "N")] += 1
+
+        rows.append({
+            "id": case["id"],
+            "expected": expected,
+            "predicted": predicted,
+            "outcome": "MATCH" if predicted == expected else "MISMATCH",
+            "needs_review": prediction.get("needs_review"),
+            "validation_errors": prediction.get("validation_errors", []),
+            "cited_source_ids": prediction.get("cited_source_ids", []),
+            "risk_level": prediction.get("risk_level"),
+            "reason": prediction.get("reason"),
+        })
+
+    scored = [r for r in rows if r["outcome"] != "REQUEST_FAILED"]
+
+    summary = {
+        "cases": len(cases),
+        "scored": len(scored),
+        "request_failed": len(rows) - len(scored),
+        "exact_label_matches": sum(r["outcome"] == "MATCH" for r in scored),
+        "validation_failures": sum(bool(r["validation_errors"]) for r in scored),
+        "uncited_non_unclear": sum(
+            r["predicted"] != "UNCLEAR" and not r["cited_source_ids"] for r in scored
+        ),
+        "confusion_matrix_expected_by_predicted": {
+            e: {p: confusion[e][p] for p in LABELS} for e in LABELS
+        },
+        "binary_conflict_counts": {k: binary[k] for k in ("TP", "FP", "TN", "FN")},
+    }
+
+    return summary, rows
+
+
+def main():
+
+    import requests
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dataset", choices=DATASETS, default="validated")
+    args = parser.parse_args()
+
+    data = json.loads(DATASETS[args.dataset].read_text(encoding="utf-8"))
+    cases = data["clauses"]
+
+    predictions = {}
+
+    for case in cases:
+        print(f"Evaluating {case['id']}...")
+        try:
+            response = requests.post(API_URL, json={"query": case["internal_clause"]}, timeout=120)
+            predictions[case["id"]] = response.json() if response.status_code == 200 else None
+            if response.status_code != 200:
+                print(f"  request failed: HTTP {response.status_code}")
+        except requests.RequestException as e:
+            predictions[case["id"]] = None
+            print(f"  request failed: {e}")
+
+    summary, rows = score(cases, predictions)
+
+    print("\n" + "=" * 50)
+    print(f"RegMind AI four-label evaluation ({args.dataset} dataset)")
+    print("=" * 50)
+    print(f"Cases scored        : {summary['scored']} of {summary['cases']}")
+    print(f"Exact label matches : {summary['exact_label_matches']}")
+    print(f"Validation failures : {summary['validation_failures']}")
+    print("Expected -> predicted:")
+    for e, row in summary["confusion_matrix_expected_by_predicted"].items():
+        print(f"  {e:9} " + "  ".join(f"{p}={n}" for p, n in row.items()))
+    print("Note: small dataset; these counts are a regression check, not an accuracy estimate.")
+
+    out = HERE / f"results_4label_{args.dataset}.json"
+    out.write_text(json.dumps({
+        "run_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "dataset": str(DATASETS[args.dataset].name),
+        "summary": summary,
+        "predictions": rows,
+    }, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Results saved to {out}")
+
+
+if __name__ == "__main__":
+    main()

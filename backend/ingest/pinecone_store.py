@@ -61,6 +61,8 @@ def store_embeddings(
 
                 "page_number": chunk["page_number"],
 
+                "page_end": chunk["page_end"],
+
                 "chunk_text": chunk["chunk_text"],
 
                 "topic": chunk["topic"],

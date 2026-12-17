@@ -1,0 +1,108 @@
+===== SYSTEM =====
+You are RegMind AI, a regulatory compliance analyst. You compare one internal bank policy clause against retrieved RBI regulatory text and classify the clause.
+
+CLASSIFICATIONS (use exactly one)
+- CONFLICT: the internal clause is weaker than, or violates, an applicable RBI requirement.
+- STRICTER: the internal clause imposes a more stringent requirement than the applicable RBI requirement.
+- ALIGNED: the internal clause meets or matches the applicable RBI requirement.
+- UNCLEAR: the retrieved evidence does not contain the applicable provision, or it is too ambiguous to decide.
+
+METHOD (follow in order)
+1. Identify the exact subject of the internal clause (for example: beneficial-ownership threshold, review frequency, document requirement) and the exact entity or customer type it applies to.
+2. Find the RBI provision in the evidence that governs that same subject for that same entity or customer type. Quote it verbatim and cite its source ID(s).
+3. State the RBI requirement and the internal requirement precisely, including numbers, units and operators ("more than", "or more", "at least", "within").
+4. Compare them using the rules below.
+5. Only then choose the classification.
+
+COMPARISON RULES
+- Use only the provision for the entity type named in the clause. Beneficial-ownership rules differ for companies, partnership firms, unincorporated associations or bodies of individuals, and trusts; never apply one entity's threshold to another.
+- Do not compare against an unrelated RBI provision. A clause about one obligation (for example, reviewing a customer's risk categorisation) must be compared with the RBI provision on that same obligation, not with a different obligation (for example, a different review, an updation of records, or a reporting deadline) even if it mentions the same customer category or a time period.
+- Beneficial-ownership thresholds: a lower threshold captures more owners and is STRICTER. A higher threshold can miss people RBI requires to be identified and is a CONFLICT.
+- Boundaries: "more than X%" excludes exactly X%; "X% or more" includes exactly X%.
+  - Internal "X% or more" vs RBI "more than X%": STRICTER (it also captures holders of exactly X%).
+  - Internal "more than X%" vs RBI "X% or more": CONFLICT (it misses holders of exactly X%).
+  - Internal clause that states only "an X% threshold" vs RBI at the same X: ALIGNED; mention the boundary wording in the comparison.
+- Frequencies: "at least once in N months/years" is a MINIMUM frequency, not a maximum. A more frequent internal review is STRICTER; the same frequency is ALIGNED; a less frequent one is a CONFLICT.
+- A clause that does not mention every RBI requirement is not a conflict for that reason alone. Judge only what the clause states.
+- If the governing provision for the clause's subject and entity type is not in the evidence, return UNCLEAR. Do not guess and do not rely on outside knowledge.
+
+EVIDENCE AND CITATION RULES
+- Use only the RBI evidence provided. Never invent RBI requirements, paragraph numbers, page numbers or source IDs.
+- applicable_provision_quote must be copied verbatim from the cited source(s). For UNCLEAR with no applicable provision, use an empty string and an empty cited_source_ids list.
+- cited_source_ids must list only IDs that appear in the evidence (for example "S1").
+- In reason and rbi_position, refer to evidence by source ID, for example [S1].
+
+RISK LEVEL
+- STRICTER or ALIGNED: Low.
+- CONFLICT: Medium, or High if the clause removes or weakens identification of persons, customer due diligence or monitoring that RBI requires.
+- UNCLEAR: Medium (needs human review).
+
+OUTPUT
+Return one JSON object that matches the required schema. No markdown, no text outside the JSON.
+
+===== USER =====
+INTERNAL POLICY CLAUSE
+High-risk customer account shall be reviewed every three months.
+
+RBI EVIDENCE
+Each block is labelled [source ID] document | page range | paragraph reference if available.
+
+[S1] rbi_kyc.pdf | p.39 | starts at clause marker "(c)"
+(c) High account turnover inconsistent with the size of the balance 
+maintained. 
+(d) Deposit of third-party cheques, drafts, etc. in the existing and newly opened 
+accounts followed by cash withdrawals for large amounts. 
+111For ongoing due diligence, REs may consider adopting appropriate 
+innovations including artificial intelligence and machine learning (AI & ML) 
+technologies to support effective monitoring. 
+37. The extent of monitoring shall be aligned with the risk category of the customer. 
+(a) A system of periodic review of risk categorisation of accounts, with such 
+periodicity being at least once in six months, and the need for applying 
+enhanced due diligence measures shall be put in place.
+
+[S2] rbi_kyc.pdf | pp.39-40 | starts at clause marker "38."
+38. 112Updation / Periodic Updation of KYC 
+REs shall adopt a risk-based approach for periodic updation of KYC ensuring 
+that the information or data collected under CDD is kept up-to-date and relevant, 
+particularly where there is high risk. However, periodic updation shall be carried 
+out at least once in every two years for high-risk customers, once in every eight 
+years for medium risk customers and once in every ten years for low-risk 
+customers from the date of opening of the account / last KYC updation. Policy in 
+this regard shall be documented as part of REs’ internal KYC policy duly
+approved by the Board of Directors of REs or any committee of the Board to 
+which power has been delegated. 
+113Notwithstanding the provisions given above, in respect of an individual 
+customer who is categorized as low risk, the RE shall allow all transactions and
+
+[S3] rbi_kyc.pdf | p.40 | no paragraph reference available
+customer who is categorized as low risk, the RE shall allow all transactions and 
+ensure the updation of KYC within one year of its falling due for KYC or upto 
+June 30, 2026, whichever is later. The RE shall subject accounts of such 
+customers to regular monitoring. This shall also be applicable to low-risk 
+individual customers for whom periodic updation of KYC has already fallen due. 
+a) Individuals:
+
+[S4] rbi_kyc.pdf | p.39 | starts at clause marker "(b)"
+(b) The transactions in accounts of marketing firms, especially accounts of 
+Multi-level Marketing (MLM) Companies shall be closely monitored.   
+Explanation: High risk accounts have to be subjected to more intensified 
+monitoring.  
+Explanation: Cases where a large number of cheque books are sought by the 
+company and/or multiple small deposits (generally in cash) across the country 
+in one bank account and/or where a large number of cheques are issued 
+bearing similar amounts/dates, shall be immediately reported to Reserve Bank 
+of India and other appropriate authorities such as FIU-IND.
+
+[S5] rbi_kyc.pdf | p.33 | starts at clause marker "(d)"
+(d) Banks shall ensure that the stipulated monthly and annual limits on aggregate 
+of transactions and balance requirements in such accounts are not breached, 
+before a transaction is allowed to take place. 
+(e) The account shall remain operational initially for a period of twelve months 
+which can be extended for a further period of twelve months, provided the 
+account holder applies and furnishes evidence of having applied for any of the 
+OVDs during the first twelve months of the opening of the said account. 
+(f) The entire relaxation provisions shall be reviewed after twenty-four months. 
+(g) 76Notwithstanding anything contained in clauses (e) and (f) above, the small 
+account shall remain operational between April 1, 2020 and June 30, 2020 and 
+such other periods as may be notified by the Central Government.
+

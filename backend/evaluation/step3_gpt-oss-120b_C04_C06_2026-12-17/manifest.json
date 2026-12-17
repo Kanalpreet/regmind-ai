@@ -1,0 +1,11 @@
+{
+  "experiment": "Step 3 redesigned /detect-conflict, real calls C04 and C06",
+  "run_utc": "2026-12-17T14:24:09.604821+00:00",
+  "groq_calls_made": 2,
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0.1,
+  "groq_sdk": "1.2.0",
+  "sdk_retries": "disabled (max_retries=0)",
+  "structured_output": "json_schema, strict=true",
+  "note": "ground_truth.json unchanged; validated_label is from the PDF review in this session."
+}

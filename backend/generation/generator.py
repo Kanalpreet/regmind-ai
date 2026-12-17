@@ -1,11 +1,17 @@
 import os
-import json
 
 from groq import Groq
 from dotenv import load_dotenv
 
 from backend.config import GROQ_MODEL
 from backend.ml.predict_risk import predict_risk
+from backend.llm.evidence import (
+    label_sources,
+    format_sources_for_prompt,
+    public_source,
+    check_citations,
+    extract_json_object,
+)
 
 # =========================================
 # LOAD ENV
@@ -21,6 +27,18 @@ client = Groq(
     api_key=os.getenv("GROQ_API_KEY")
 )
 
+ANSWER_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "answer": {"type": "string"},
+        "compliance_points": {"type": "array", "items": {"type": "string"}},
+        "cited_source_ids": {"type": "array", "items": {"type": "string"}},
+        "summary": {"type": "string"},
+    },
+    "required": ["answer", "compliance_points", "cited_source_ids", "summary"],
+    "additionalProperties": False,
+}
+
 # =========================================
 # GENERATE RESPONSE
 # =========================================
@@ -32,15 +50,12 @@ def generate_response(
 ):
 
     # =====================================
-    # BUILD CONTEXT
+    # LABELLED EVIDENCE (S1, S2, ...)
     # =====================================
 
-    context = "\n\n".join(
-        [
-            chunk["chunk_text"]
-            for chunk in retrieved_chunks
-        ]
-    )
+    sources = label_sources(retrieved_chunks)
+
+    context = format_sources_for_prompt(sources)
 
     # =====================================
     # COMBINE TEXT FOR ML
@@ -55,6 +70,8 @@ def generate_response(
 
     # =====================================
     # ML RISK PREDICTION
+    # Returned to the caller as risk_analysis, but no longer placed in the
+    # prompt: it is a keyword classifier and was not informative there.
     # =====================================
 
     risk_result = predict_risk(
@@ -94,62 +111,31 @@ def generate_response(
     # PROMPT
     # =====================================
 
-    prompt = f"""
-You are RegMind AI, an expert RBI Compliance AI Assistant.
+    system_prompt = """You are RegMind AI, an RBI compliance assistant.
 
-Answer ONLY using the retrieved RBI regulations.
+Answer ONLY from the retrieved RBI evidence. Each evidence block is labelled [source ID] document | page range | paragraph reference if available.
 
-You may use the previous conversation ONLY for understanding context.
+Rules:
+- Every factual statement about an RBI requirement must cite the source ID(s) it comes from inline, for example [S2].
+- Use only source IDs that appear in the evidence. Never invent requirements, paragraph numbers, page numbers or source IDs.
+- Keep thresholds, operators ("more than", "or more", "at least") and time periods exactly as the evidence states them.
+- If the evidence does not answer the question, say so plainly in "answer", leave "compliance_points" empty and leave "cited_source_ids" empty.
+- Use the conversation history only to understand what the question refers to, not as a source of RBI requirements.
+- "cited_source_ids" must list every source ID cited in "answer" and "compliance_points".
 
-Do NOT invent RBI regulations.
+Return one JSON object that matches the required schema. No markdown, no text outside the JSON."""
 
-If the answer is not available in the retrieved context, clearly say so.
+    user_prompt = f"""CONVERSATION HISTORY
+{history if history else "(none)"}
 
-=================================================
-CONVERSATION HISTORY
-=================================================
+RETRIEVED RBI EVIDENCE
+{context if context else "(no evidence retrieved)"}
 
-{history}
-
-=================================================
-ML RISK ANALYSIS
-=================================================
-
-Predicted Risk Level:
-{risk_result['risk_level']}
-
-=================================================
-RETRIEVED RBI CONTEXT
-=================================================
-
-{context}
-
-=================================================
 CURRENT USER QUESTION
-=================================================
-
-{query}
-
-=================================================
-OUTPUT
-=================================================
-
-Return STRICTLY valid JSON.
-
-{{
-    "answer": "...",
-
-    "compliance_points": [
-        "...",
-        "..."
-    ],
-
-    "summary": "..."
-}}
-"""
+{query}"""
 
     # =====================================
-    # GROQ RESPONSE
+    # GROQ RESPONSE (strict JSON schema)
     # =====================================
 
     response = client.chat.completions.create(
@@ -157,90 +143,107 @@ Return STRICTLY valid JSON.
         model=GROQ_MODEL,
 
         messages=[
-            {
-                "role": "user",
-                "content": prompt
-            }
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
         ],
 
-        temperature=0.2
-    )
+        temperature=0.2,
 
-    # =====================================
-    # PARSE JSON
-    # =====================================
+        response_format={
+            "type": "json_schema",
+            "json_schema": {
+                "name": "compliance_answer",
+                "strict": True,
+                "schema": ANSWER_SCHEMA,
+            },
+        },
+    )
 
     llm_response = response.choices[0].message.content
 
+    return build_answer_result(
+        llm_response,
+        sources,
+        risk_result,
+        source_pages
+    )
+
+
+# =========================================
+# VALIDATE AND ASSEMBLE ANSWER
+# =========================================
+
+def build_answer_result(
+    llm_response,
+    sources,
+    risk_result,
+    source_pages
+):
+
+    errors = []
+
     try:
 
-        parsed_response = json.loads(
-            llm_response
-        )
+        parsed_response = extract_json_object(llm_response)
 
-    except:
+        if not isinstance(parsed_response.get("answer"), str):
+            errors.append("missing_or_invalid: answer")
 
+        if not isinstance(parsed_response.get("summary"), str):
+            errors.append("missing_or_invalid: summary")
+
+        points = parsed_response.get("compliance_points")
+
+        if not isinstance(points, list) or not all(isinstance(p, str) for p in points):
+            errors.append("missing_or_invalid: compliance_points")
+
+        cited = parsed_response.get("cited_source_ids")
+
+        if not isinstance(cited, list) or not all(isinstance(c, str) for c in cited):
+            errors.append("missing_or_invalid: cited_source_ids")
+
+    except ValueError as e:
+
+        parsed_response = {}
+
+        errors.append(f"parse_error: {e}")
+
+    if errors:
+
+        # Show the raw text, never present it as a validated answer.
         parsed_response = {
 
             "answer": llm_response,
 
             "compliance_points": [],
 
-            "summary": "Parsing failed"
+            "summary": "Parsing failed",
+
+            "cited_source_ids": []
         }
 
     # =====================================
-    # SOURCE EVIDENCE
+    # CITATION CHECK
     # =====================================
 
-    source_evidence = []
+    inline_text = " ".join(
+        [parsed_response["answer"] or ""] + list(parsed_response["compliance_points"])
+    )
 
-    seen = set()
+    valid_ids, invalid_ids = check_citations(
+        parsed_response["cited_source_ids"],
+        sources,
+        inline_text
+    )
 
-    for chunk in retrieved_chunks:
+    # =====================================
+    # SOURCE EVIDENCE (one entry per retrieved chunk)
+    # =====================================
 
-        metadata = chunk.get("metadata", {})
-
-        document = metadata.get(
-            "document_name",
-            "Unknown Document"
-        )
-
-        document = (
-            document
-            .replace(".pdf", "")
-            .replace("_", " ")
-            .title()
-        )
-
-        page = metadata.get(
-            "page_number",
-            "-"
-        )
-
-        source = metadata.get(
-            "namespace",
-            "Unknown"
-        )
-
-        key = (
-            document,
-            page,
-            source
-        )
-
-        if key not in seen:
-
-            seen.add(key)
-
-            source_evidence.append({
-
-                "document": document,
-
-                "page": page,
-
-                "source": source
-            })
+    source_evidence = [
+        public_source(s, valid_ids)
+        for s in sources
+    ]
 
     # =====================================
     # FINAL RESPONSE
@@ -264,5 +267,13 @@ Return STRICTLY valid JSON.
 
         "source_pages": source_pages,
 
-        "source_evidence": source_evidence
+        "source_evidence": source_evidence,
+
+        "cited_source_ids": valid_ids,
+
+        "invalid_citations": invalid_ids,
+
+        "grounded": bool(valid_ids) and not errors,
+
+        "validation_errors": errors
     }

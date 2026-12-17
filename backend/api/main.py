@@ -7,6 +7,7 @@ import time
 from backend.generation.generator import generate_response
 from backend.retrieval.hybrid_search import hybrid_search
 from backend.llm.conflict_detector import detect_conflict
+from backend.config import GROQ_MODEL
 
 from backend.memory.conversation_memory import (
     get_history,
@@ -45,6 +46,10 @@ app.add_middleware(
 
 class QueryRequest(BaseModel):
     session_id: str
+    query: str
+
+
+class ConflictRequest(BaseModel):
     query: str
 
 
@@ -156,7 +161,7 @@ def ask_ai(request: QueryRequest):
 
     response["vector_database"] = "Pinecone"
 
-    response["model_accuracy"] = "70%"
+    response["llm_model"] = GROQ_MODEL
 
     response["rewritten_query"] = rewritten_query
 
@@ -169,7 +174,7 @@ def ask_ai(request: QueryRequest):
 
 @app.post("/detect-conflict")
 def detect_compliance_conflict(
-    request: QueryRequest
+    request: ConflictRequest
 ):
 
     result = detect_conflict(

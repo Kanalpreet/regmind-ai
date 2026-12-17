@@ -1,0 +1,242 @@
+{
+  "case_id": "C06",
+  "internal_clause": "High-risk customer account shall be reviewed every three months.",
+  "ground_truth_file_label": "STRICTER",
+  "validated_label": "STRICTER",
+  "validated_note": "RBI 37(a) p.39: risk categorisation reviewed 'at least once in six months'; every three months is more frequent. 38 (KYC updation) is a different obligation.",
+  "retrieved": [
+    {
+      "source_id": "S1",
+      "pinecone_id": "rbi_107",
+      "score": 0.596258402,
+      "page_number": 39,
+      "page_end": 39,
+      "chunk_text": "(c) High account turnover inconsistent with the size of the balance \nmaintained. \n(d) Deposit of third-party cheques, drafts, etc. in the existing and newly opened \naccounts followed by cash withdrawals for large amounts. \n111For ongoing due diligence, REs may consider adopting appropriate \ninnovations including artificial intelligence and machine learning (AI & ML) \ntechnologies to support effective monitoring. \n37. The extent of monitoring shall be aligned with the risk category of the customer. \n(a) A system of periodic review of risk categorisation of accounts, with such \nperiodicity being at least once in six months, and the need for applying \nenhanced due diligence measures shall be put in place."
+    },
+    {
+      "source_id": "S2",
+      "pinecone_id": "rbi_109",
+      "score": 0.545348227,
+      "page_number": 39,
+      "page_end": 40,
+      "chunk_text": "38. 112Updation / Periodic Updation of KYC \nREs shall adopt a risk-based approach for periodic updation of KYC ensuring \nthat the information or data collected under CDD is kept up-to-date and relevant, \nparticularly where there is high risk. However, periodic updation shall be carried \nout at least once in every two years for high-risk customers, once in every eight \nyears for medium risk customers and once in every ten years for low-risk \ncustomers from the date of opening of the account / last KYC updation. Policy in \nthis regard shall be documented as part of REs’ internal KYC policy duly\napproved by the Board of Directors of REs or any committee of the Board to \nwhich power has been delegated. \n113Notwithstanding the provisions given above, in respect of an individual \ncustomer who is categorized as low risk, the RE shall allow all transactions and"
+    },
+    {
+      "source_id": "S3",
+      "pinecone_id": "rbi_110",
+      "score": 0.532288253,
+      "page_number": 40,
+      "page_end": 40,
+      "chunk_text": "customer who is categorized as low risk, the RE shall allow all transactions and \nensure the updation of KYC within one year of its falling due for KYC or upto \nJune 30, 2026, whichever is later. The RE shall subject accounts of such \ncustomers to regular monitoring. This shall also be applicable to low-risk \nindividual customers for whom periodic updation of KYC has already fallen due. \na) Individuals:"
+    },
+    {
+      "source_id": "S4",
+      "pinecone_id": "rbi_108",
+      "score": 0.516729534,
+      "page_number": 39,
+      "page_end": 39,
+      "chunk_text": "(b) The transactions in accounts of marketing firms, especially accounts of \nMulti-level Marketing (MLM) Companies shall be closely monitored.   \nExplanation: High risk accounts have to be subjected to more intensified \nmonitoring.  \nExplanation: Cases where a large number of cheque books are sought by the \ncompany and/or multiple small deposits (generally in cash) across the country \nin one bank account and/or where a large number of cheques are issued \nbearing similar amounts/dates, shall be immediately reported to Reserve Bank \nof India and other appropriate authorities such as FIU-IND."
+    },
+    {
+      "source_id": "S5",
+      "pinecone_id": "rbi_92",
+      "score": 0.509751856,
+      "page_number": 33,
+      "page_end": 33,
+      "chunk_text": "(d) Banks shall ensure that the stipulated monthly and annual limits on aggregate \nof transactions and balance requirements in such accounts are not breached, \nbefore a transaction is allowed to take place. \n(e) The account shall remain operational initially for a period of twelve months \nwhich can be extended for a further period of twelve months, provided the \naccount holder applies and furnishes evidence of having applied for any of the \nOVDs during the first twelve months of the opening of the said account. \n(f) The entire relaxation provisions shall be reviewed after twenty-four months. \n(g) 76Notwithstanding anything contained in clauses (e) and (f) above, the small \naccount shall remain operational between April 1, 2020 and June 30, 2020 and \nsuch other periods as may be notified by the Central Government."
+    }
+  ],
+  "request": {
+    "model": "openai/gpt-oss-120b",
+    "temperature": 0.1,
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "conflict_assessment",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "subject": {
+              "type": "string"
+            },
+            "entity_type": {
+              "type": "string"
+            },
+            "applicable_provision_quote": {
+              "type": "string"
+            },
+            "cited_source_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "rbi_requirement": {
+              "type": "string"
+            },
+            "policy_requirement": {
+              "type": "string"
+            },
+            "comparison": {
+              "type": "string"
+            },
+            "classification": {
+              "type": "string",
+              "enum": [
+                "CONFLICT",
+                "STRICTER",
+                "ALIGNED",
+                "UNCLEAR"
+              ]
+            },
+            "risk_level": {
+              "type": "string",
+              "enum": [
+                "Low",
+                "Medium",
+                "High"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            },
+            "rbi_position": {
+              "type": "string"
+            },
+            "internal_policy_position": {
+              "type": "string"
+            },
+            "recommendation": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "subject",
+            "entity_type",
+            "applicable_provision_quote",
+            "cited_source_ids",
+            "rbi_requirement",
+            "policy_requirement",
+            "comparison",
+            "classification",
+            "risk_level",
+            "reason",
+            "rbi_position",
+            "internal_policy_position",
+            "recommendation"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are RegMind AI, a regulatory compliance analyst. You compare one internal bank policy clause against retrieved RBI regulatory text and classify the clause.\n\nCLASSIFICATIONS (use exactly one)\n- CONFLICT: the internal clause is weaker than, or violates, an applicable RBI requirement.\n- STRICTER: the internal clause imposes a more stringent requirement than the applicable RBI requirement.\n- ALIGNED: the internal clause meets or matches the applicable RBI requirement.\n- UNCLEAR: the retrieved evidence does not contain the applicable provision, or it is too ambiguous to decide.\n\nMETHOD (follow in order)\n1. Identify the exact subject of the internal clause (for example: beneficial-ownership threshold, review frequency, document requirement) and the exact entity or customer type it applies to.\n2. Find the RBI provision in the evidence that governs that same subject for that same entity or customer type. Quote it verbatim and cite its source ID(s).\n3. State the RBI requirement and the internal requirement precisely, including numbers, units and operators (\"more than\", \"or more\", \"at least\", \"within\").\n4. Compare them using the rules below.\n5. Only then choose the classification.\n\nCOMPARISON RULES\n- Use only the provision for the entity type named in the clause. Beneficial-ownership rules differ for companies, partnership firms, unincorporated associations or bodies of individuals, and trusts; never apply one entity's threshold to another.\n- Do not compare against an unrelated RBI provision. A clause about one obligation (for example, reviewing a customer's risk categorisation) must be compared with the RBI provision on that same obligation, not with a different obligation (for example, a different review, an updation of records, or a reporting deadline) even if it mentions the same customer category or a time period.\n- Beneficial-ownership thresholds: a lower threshold captures more owners and is STRICTER. A higher threshold can miss people RBI requires to be identified and is a CONFLICT.\n- Boundaries: \"more than X%\" excludes exactly X%; \"X% or more\" includes exactly X%.\n  - Internal \"X% or more\" vs RBI \"more than X%\": STRICTER (it also captures holders of exactly X%).\n  - Internal \"more than X%\" vs RBI \"X% or more\": CONFLICT (it misses holders of exactly X%).\n  - Internal clause that states only \"an X% threshold\" vs RBI at the same X: ALIGNED; mention the boundary wording in the comparison.\n- Frequencies: \"at least once in N months/years\" is a MINIMUM frequency, not a maximum. A more frequent internal review is STRICTER; the same frequency is ALIGNED; a less frequent one is a CONFLICT.\n- A clause that does not mention every RBI requirement is not a conflict for that reason alone. Judge only what the clause states.\n- If the governing provision for the clause's subject and entity type is not in the evidence, return UNCLEAR. Do not guess and do not rely on outside knowledge.\n\nEVIDENCE AND CITATION RULES\n- Use only the RBI evidence provided. Never invent RBI requirements, paragraph numbers, page numbers or source IDs.\n- applicable_provision_quote must be copied verbatim from the cited source(s). For UNCLEAR with no applicable provision, use an empty string and an empty cited_source_ids list.\n- cited_source_ids must list only IDs that appear in the evidence (for example \"S1\").\n- In reason and rbi_position, refer to evidence by source ID, for example [S1].\n\nRISK LEVEL\n- STRICTER or ALIGNED: Low.\n- CONFLICT: Medium, or High if the clause removes or weakens identification of persons, customer due diligence or monitoring that RBI requires.\n- UNCLEAR: Medium (needs human review).\n\nOUTPUT\nReturn one JSON object that matches the required schema. No markdown, no text outside the JSON."
+      },
+      {
+        "role": "user",
+        "content": "INTERNAL POLICY CLAUSE\nHigh-risk customer account shall be reviewed every three months.\n\nRBI EVIDENCE\nEach block is labelled [source ID] document | page range | paragraph reference if available.\n\n[S1] rbi_kyc.pdf | p.39 | starts at clause marker \"(c)\"\n(c) High account turnover inconsistent with the size of the balance \nmaintained. \n(d) Deposit of third-party cheques, drafts, etc. in the existing and newly opened \naccounts followed by cash withdrawals for large amounts. \n111For ongoing due diligence, REs may consider adopting appropriate \ninnovations including artificial intelligence and machine learning (AI & ML) \ntechnologies to support effective monitoring. \n37. The extent of monitoring shall be aligned with the risk category of the customer. \n(a) A system of periodic review of risk categorisation of accounts, with such \nperiodicity being at least once in six months, and the need for applying \nenhanced due diligence measures shall be put in place.\n\n[S2] rbi_kyc.pdf | pp.39-40 | starts at clause marker \"38.\"\n38. 112Updation / Periodic Updation of KYC \nREs shall adopt a risk-based approach for periodic updation of KYC ensuring \nthat the information or data collected under CDD is kept up-to-date and relevant, \nparticularly where there is high risk. However, periodic updation shall be carried \nout at least once in every two years for high-risk customers, once in every eight \nyears for medium risk customers and once in every ten years for low-risk \ncustomers from the date of opening of the account / last KYC updation. Policy in \nthis regard shall be documented as part of REs’ internal KYC policy duly\napproved by the Board of Directors of REs or any committee of the Board to \nwhich power has been delegated. \n113Notwithstanding the provisions given above, in respect of an individual \ncustomer who is categorized as low risk, the RE shall allow all transactions and\n\n[S3] rbi_kyc.pdf | p.40 | no paragraph reference available\ncustomer who is categorized as low risk, the RE shall allow all transactions and \nensure the updation of KYC within one year of its falling due for KYC or upto \nJune 30, 2026, whichever is later. The RE shall subject accounts of such \ncustomers to regular monitoring. This shall also be applicable to low-risk \nindividual customers for whom periodic updation of KYC has already fallen due. \na) Individuals:\n\n[S4] rbi_kyc.pdf | p.39 | starts at clause marker \"(b)\"\n(b) The transactions in accounts of marketing firms, especially accounts of \nMulti-level Marketing (MLM) Companies shall be closely monitored.   \nExplanation: High risk accounts have to be subjected to more intensified \nmonitoring.  \nExplanation: Cases where a large number of cheque books are sought by the \ncompany and/or multiple small deposits (generally in cash) across the country \nin one bank account and/or where a large number of cheques are issued \nbearing similar amounts/dates, shall be immediately reported to Reserve Bank \nof India and other appropriate authorities such as FIU-IND.\n\n[S5] rbi_kyc.pdf | p.33 | starts at clause marker \"(d)\"\n(d) Banks shall ensure that the stipulated monthly and annual limits on aggregate \nof transactions and balance requirements in such accounts are not breached, \nbefore a transaction is allowed to take place. \n(e) The account shall remain operational initially for a period of twelve months \nwhich can be extended for a further period of twelve months, provided the \naccount holder applies and furnishes evidence of having applied for any of the \nOVDs during the first twelve months of the opening of the said account. \n(f) The entire relaxation provisions shall be reviewed after twenty-four months. \n(g) 76Notwithstanding anything contained in clauses (e) and (f) above, the small \naccount shall remain operational between April 1, 2020 and June 30, 2020 and \nsuch other periods as may be notified by the Central Government."
+      }
+    ]
+  },
+  "timestamp_request_utc": "2026-12-17T14:24:07.448335+00:00",
+  "timestamp_response_utc": "2026-12-17T14:24:09.598821+00:00",
+  "raw_response": "{\"subject\":\"Review frequency for high-risk customer accounts\",\"entity_type\":\"high-risk customers\",\"applicable_provision_quote\":\"A system of periodic review of risk categorisation of accounts, with such periodicity being at least once in six months, and the need for applying enhanced due diligence measures shall be put in place.\",\"cited_source_ids\":[\"S1\"],\"rbi_requirement\":\"Periodic review of risk categorisation of accounts at least once in six months\",\"policy_requirement\":\"Review every three months\",\"comparison\":\"The internal policy requires a review every 3 months, which is more frequent than the RBI minimum of at least once in 6 months, making the internal requirement stricter.\",\"classification\":\"STRICTER\",\"risk_level\":\"Low\",\"reason\":\"S1 mandates a minimum review frequency of once in six months for risk categorisation. The internal clause imposes a three‑month review cycle for high‑risk accounts, exceeding the RBI minimum and therefore stricter. No conflict with RBI provisions is identified.\",\"rbi_position\":\"A system of periodic review of risk categorisation of accounts, with such periodicity being at least once in six months, and the need for applying enhanced due diligence measures shall be put in place.\",\"internal_policy_position\":\"High-risk customer account shall be reviewed every three months.\",\"recommendation\":\"Maintain the current three‑month review cycle as it provides a stricter monitoring framework than required by RBI.\"}",
+  "model_reasoning": "We need to compare internal clause: \"High-risk customer account shall be reviewed every three months.\"\n\nWe need to find RBI provision governing review frequency for high-risk customers. Evidence includes S1: \"A system of periodic review of risk categorisation of accounts, with such periodicity being at least once in six months\". That's about risk categorisation review, not necessarily account review? The internal clause says \"reviewed every three months\". Could be risk categorisation review. The RBI says at least once in six months (i.e., minimum frequency). Internal says every three months (i.e., more frequent). So internal is stricter.\n\nBut need to ensure subject matches: internal clause about \"review\" of high-risk customer account. RBI provision about \"periodic review of risk categorisation of accounts\" for all customers? It says \"periodicity being at least once in six months\". That is a minimum frequency. So internal's three months is more frequent, thus stricter.\n\nCheck other evidence: S2 about KYC updation: at least once in every two years for high-risk customers. That's about KYC updation, not review. The internal clause is about review, not KYC updation. So S1 is more relevant.\n\nThus classification: STRICTER.\n\nNow produce JSON with fields:\n\nsubject: \"review frequency for high-risk customer accounts\"\nentity_type: \"high-risk customers\" (maybe \"high-risk customer accounts\" but entity type is \"high-risk customers\". Could be \"high-risk customer account\". We'll put \"high-risk customers\".\n\napplicable_provision_quote: need verbatim from S1: \"A system of periodic review of risk categorisation of accounts, with such periodicity being at least once in six months, and the need for applying enhanced due diligence measures shall be put in place.\"\n\ncited_source_ids: [\"S1\"]\n\nrbi_requirement: \"periodic review of risk categorisation of accounts at least once in six months\"\n\npolicy_requirement: \"review every three months\"\n\ncomparison: \"Internal requirement (every 3 months) is more frequent than RBI minimum (at least once in 6 months), thus stricter.\"\n\nclassification: \"STRICTER\"\n\nrisk_level: \"Low\"\n\nreason: Provide reasoning referencing S1.\n\ninternal_policy_position: maybe \"High-risk customer account shall be reviewed every three months.\"\n\nrbi_position: maybe \"A system of periodic review of risk categorisation of accounts, with such periodicity being at least once in six months...\"\n\nrecommendation: Could suggest keep as is, as stricter is acceptable.\n\nNow produce JSON.\n\nCheck schema: fields required: subject, entity_type, applicable_provision_quote, cited_source_ids, rbi_requirement, policy_requirement, comparison, classification, risk_level, reason, rbi_position, internal_policy_position, recommendation.\n\nAll strings.\n\nLet's craft.\n\n",
+  "response_meta": {
+    "id": "chatcmpl-88699384-3ff2-458e-968e-9b3af9fda832",
+    "model_served": "openai/gpt-oss-120b",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 869,
+      "prompt_tokens": 1992,
+      "total_tokens": 2861,
+      "completion_time": 1.851187879,
+      "completion_tokens_details": {
+        "reasoning_tokens": 574
+      },
+      "prompt_time": 0.117259996,
+      "prompt_tokens_details": null,
+      "queue_time": 0.048308293,
+      "total_time": 1.9684478749999998
+    }
+  },
+  "validated_result": {
+    "conflict_detected": false,
+    "risk_level": "Low",
+    "reason": "S1 mandates a minimum review frequency of once in six months for risk categorisation. The internal clause imposes a three‑month review cycle for high‑risk accounts, exceeding the RBI minimum and therefore stricter. No conflict with RBI provisions is identified.",
+    "rbi_position": "A system of periodic review of risk categorisation of accounts, with such periodicity being at least once in six months, and the need for applying enhanced due diligence measures shall be put in place.",
+    "internal_policy_position": "High-risk customer account shall be reviewed every three months.",
+    "recommendation": "Maintain the current three‑month review cycle as it provides a stricter monitoring framework than required by RBI.",
+    "classification": "STRICTER",
+    "needs_review": false,
+    "subject": "Review frequency for high-risk customer accounts",
+    "entity_type": "high-risk customers",
+    "applicable_provision_quote": "A system of periodic review of risk categorisation of accounts, with such periodicity being at least once in six months, and the need for applying enhanced due diligence measures shall be put in place.",
+    "rbi_requirement": "Periodic review of risk categorisation of accounts at least once in six months",
+    "policy_requirement": "Review every three months",
+    "comparison": "The internal policy requires a review every 3 months, which is more frequent than the RBI minimum of at least once in 6 months, making the internal requirement stricter.",
+    "cited_source_ids": [
+      "S1"
+    ],
+    "invalid_citations": [],
+    "source_evidence": [
+      {
+        "source_id": "S1",
+        "document": "Rbi Kyc",
+        "page": 39,
+        "page_end": 39,
+        "page_range": "p.39",
+        "clause_marker": "(c)",
+        "source": "rbi",
+        "cited": true
+      },
+      {
+        "source_id": "S2",
+        "document": "Rbi Kyc",
+        "page": 39,
+        "page_end": 40,
+        "page_range": "pp.39-40",
+        "clause_marker": "38.",
+        "source": "rbi",
+        "cited": false
+      },
+      {
+        "source_id": "S3",
+        "document": "Rbi Kyc",
+        "page": 40,
+        "page_end": 40,
+        "page_range": "p.40",
+        "clause_marker": null,
+        "source": "rbi",
+        "cited": false
+      },
+      {
+        "source_id": "S4",
+        "document": "Rbi Kyc",
+        "page": 39,
+        "page_end": 39,
+        "page_range": "p.39",
+        "clause_marker": "(b)",
+        "source": "rbi",
+        "cited": false
+      },
+      {
+        "source_id": "S5",
+        "document": "Rbi Kyc",
+        "page": 33,
+        "page_end": 33,
+        "page_range": "p.33",
+        "clause_marker": "(d)",
+        "source": "rbi",
+        "cited": false
+      }
+    ],
+    "validation_errors": [],
+    "validation_warnings": [],
+    "model": "openai/gpt-oss-120b"
+  },
+  "error": null
+}

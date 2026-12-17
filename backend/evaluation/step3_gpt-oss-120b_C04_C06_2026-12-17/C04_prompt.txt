@@ -1,0 +1,120 @@
+===== SYSTEM =====
+You are RegMind AI, a regulatory compliance analyst. You compare one internal bank policy clause against retrieved RBI regulatory text and classify the clause.
+
+CLASSIFICATIONS (use exactly one)
+- CONFLICT: the internal clause is weaker than, or violates, an applicable RBI requirement.
+- STRICTER: the internal clause imposes a more stringent requirement than the applicable RBI requirement.
+- ALIGNED: the internal clause meets or matches the applicable RBI requirement.
+- UNCLEAR: the retrieved evidence does not contain the applicable provision, or it is too ambiguous to decide.
+
+METHOD (follow in order)
+1. Identify the exact subject of the internal clause (for example: beneficial-ownership threshold, review frequency, document requirement) and the exact entity or customer type it applies to.
+2. Find the RBI provision in the evidence that governs that same subject for that same entity or customer type. Quote it verbatim and cite its source ID(s).
+3. State the RBI requirement and the internal requirement precisely, including numbers, units and operators ("more than", "or more", "at least", "within").
+4. Compare them using the rules below.
+5. Only then choose the classification.
+
+COMPARISON RULES
+- Use only the provision for the entity type named in the clause. Beneficial-ownership rules differ for companies, partnership firms, unincorporated associations or bodies of individuals, and trusts; never apply one entity's threshold to another.
+- Do not compare against an unrelated RBI provision. A clause about one obligation (for example, reviewing a customer's risk categorisation) must be compared with the RBI provision on that same obligation, not with a different obligation (for example, a different review, an updation of records, or a reporting deadline) even if it mentions the same customer category or a time period.
+- Beneficial-ownership thresholds: a lower threshold captures more owners and is STRICTER. A higher threshold can miss people RBI requires to be identified and is a CONFLICT.
+- Boundaries: "more than X%" excludes exactly X%; "X% or more" includes exactly X%.
+  - Internal "X% or more" vs RBI "more than X%": STRICTER (it also captures holders of exactly X%).
+  - Internal "more than X%" vs RBI "X% or more": CONFLICT (it misses holders of exactly X%).
+  - Internal clause that states only "an X% threshold" vs RBI at the same X: ALIGNED; mention the boundary wording in the comparison.
+- Frequencies: "at least once in N months/years" is a MINIMUM frequency, not a maximum. A more frequent internal review is STRICTER; the same frequency is ALIGNED; a less frequent one is a CONFLICT.
+- A clause that does not mention every RBI requirement is not a conflict for that reason alone. Judge only what the clause states.
+- If the governing provision for the clause's subject and entity type is not in the evidence, return UNCLEAR. Do not guess and do not rely on outside knowledge.
+
+EVIDENCE AND CITATION RULES
+- Use only the RBI evidence provided. Never invent RBI requirements, paragraph numbers, page numbers or source IDs.
+- applicable_provision_quote must be copied verbatim from the cited source(s). For UNCLEAR with no applicable provision, use an empty string and an empty cited_source_ids list.
+- cited_source_ids must list only IDs that appear in the evidence (for example "S1").
+- In reason and rbi_position, refer to evidence by source ID, for example [S1].
+
+RISK LEVEL
+- STRICTER or ALIGNED: Low.
+- CONFLICT: Medium, or High if the clause removes or weakens identification of persons, customer due diligence or monitoring that RBI requires.
+- UNCLEAR: Medium (needs human review).
+
+OUTPUT
+Return one JSON object that matches the required schema. No markdown, no text outside the JSON.
+
+===== USER =====
+INTERNAL POLICY CLAUSE
+For trusts, beneficial ownership shall be determined using a 15% ownership threshold.
+
+RBI EVIDENCE
+Each block is labelled [source ID] document | page range | paragraph reference if available.
+
+[S1] rbi_kyc.pdf | p.6 | starts at clause marker "d."
+d. 9Where the customer is a trust, the identification of beneficial owner(s) shall 
+include identification of the author of the trust, the trustee, the beneficiaries 
+with 10 percent or more interest in the trust and any other natural person 
+exercising ultimate effective control over the trust through a chain of control or 
+ownership.
+
+[S2] rbi_kyc.pdf | pp.36-37 | starts at clause marker "(e)"
+(e) 101the names of the beneficiaries, trustees, settlor, protector, if any and 
+authors of the trust
+(f) 102the address of the registered office of the trust; and 
+(g) 103list of trustees and documents, as specified in paragraph 16, for those 
+discharging the role as trustee and authorised to transact on behalf of the 
+trust. 
+33A. 104For opening an account of an unincorporated association or a body of 
+individuals, certified copies of each of the following documents or the equivalent 
+e-documents thereof shall be obtained: 
+(a) Resolution of the managing body of such association or body of individuals 
+(b) 105Permanent Account Number or Form No. 60 of the unincorporated 
+association or a body of individuals 
+(c) Power of attorney granted to transact on its behalf
+
+[S3] rbi_kyc.pdf | pp.37-38 | starts at clause marker "(b)"
+(b) Documents, as specified in paragraph 16, of the person holding an attorney 
+to transact on its behalf and  
+(c) Such documents as may be required by the RE to establish the legal 
+existence of such an entity/juridical person.
+108Provided that in case of a trust, the RE shall ensure that trustees disclose 
+their status at the time of commencement of an account-based relationship or 
+when carrying out transactions as specified in clauses (b), (e) and (f) of 
+paragraph 13 of this MD. 
+Part IV - Identification of Beneficial Owner 
+34. For opening an account of a Legal Person who is not a natural person, the 
+beneficial owner(s) shall be identified and all reasonable steps in terms of sub-
+rule (3) of Rule 9 of the Rules to verify his/her identity shall be undertaken keeping 
+in view the following:
+
+[S4] rbi_kyc.pdf | pp.5-6 | starts at clause marker "1."
+1. 7“Controlling ownership interest” means ownership of/entitlement to more 
+than 10 percent of the shares or capital or profits of the company. 
+2. “Control” shall include the right to appoint majority of the directors or to 
+control the management or policy decisions including by virtue of their 
+shareholding or management rights or shareholders agreements or voting 
+agreements. 
+b. 8Where the customer is a partnership firm, the beneficial owner is the 
+natural person(s), who, whether acting alone or together, or through one or 
+more juridical person, has/have ownership of/entitlement to more than 10 
+percent of capital or profits of the partnership or who exercises control through 
+other means.
+Explanation - For the purpose of this sub-clause, “control” shall include the 
+right to control the management or policy decision.
+
+[S5] rbi_kyc.pdf | p.36 | starts at clause marker "(a)"
+(a) Registration certificate 
+(b) Partnership deed 
+(c) 94Permanent Account Number of the partnership firm  
+(d) 95Documents, as specified in paragraph 16, relating to beneficial owner, 
+managers, officers or employees, as the case may be, holding an attorney to 
+transact on its behalf  
+(e) 96the names of all the partners and  
+(f) 97address of the registered office, and the principal place of its business, if it 
+is different. 
+32. 98For opening an account of a trust, certified copies of each of the following 
+documents or the equivalent e-documents thereof shall be obtained: 
+(a) Registration certificate 
+(b) Trust deed 
+(c) 99Permanent Account Number or Form No.60 of the trust 
+(d) 100Documents, as specified in paragraph 16, relating to beneficial owner, 
+managers, officers or employees, as the case may be, holding an attorney 
+to transact on its behalf
+
