@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { askAI } from "../services/api";
 import "../styles/Askai.css";
 
