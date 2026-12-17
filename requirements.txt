@@ -12,3 +12,4 @@ xgboost
 scikit-learn
 PyMuPDF
 fastembed
+langchain-text-splitters

@@ -15,7 +15,9 @@ __pycache__/
 # Data
 # ===========================
 data/raw/*.pdf
+!data/raw/rbi_kyc.pdf
 embeddings/
+models_cache/
 temp/
 
 # ===========================

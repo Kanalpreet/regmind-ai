@@ -42,6 +42,13 @@ FASTEMBED_MODEL_NAMES = {
     "paraphrase-multilingual-MiniLM-L12-v2": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
 }
 
+# Project-relative cache so the model can be downloaded at build time
+# (see the Render build command) instead of on the first query.
+FASTEMBED_CACHE_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+    "models_cache"
+)
+
 _model = None
 
 
@@ -55,7 +62,8 @@ def get_model():
             model_name=FASTEMBED_MODEL_NAMES.get(
                 EMBEDDING_MODEL,
                 EMBEDDING_MODEL
-            )
+            ),
+            cache_dir=FASTEMBED_CACHE_DIR
         )
 
     return _model
