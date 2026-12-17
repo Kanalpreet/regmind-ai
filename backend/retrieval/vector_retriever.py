@@ -2,7 +2,7 @@ import os
 
 from pinecone import Pinecone
 from dotenv import load_dotenv
-from sentence_transformers import SentenceTransformer
+from fastembed import TextEmbedding
 
 from backend.config import (
     PINECONE_INDEX,
@@ -32,13 +32,38 @@ index = pc.Index(
 )
 
 # ================================
-# LOAD EMBEDDING MODEL
+# QUERY EMBEDDING MODEL (FastEmbed, ONNX, no torch)
+# Loaded lazily on first query. Ingestion still uses sentence-transformers.
 # ================================
 
-model = SentenceTransformer(
-    EMBEDDING_MODEL,
-    local_files_only=True
-)
+# FastEmbed needs full Hugging Face names for some models.
+FASTEMBED_MODEL_NAMES = {
+    "all-MiniLM-L6-v2": "sentence-transformers/all-MiniLM-L6-v2",
+    "paraphrase-multilingual-MiniLM-L12-v2": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+}
+
+_model = None
+
+
+def get_model():
+
+    global _model
+
+    if _model is None:
+
+        _model = TextEmbedding(
+            model_name=FASTEMBED_MODEL_NAMES.get(
+                EMBEDDING_MODEL,
+                EMBEDDING_MODEL
+            )
+        )
+
+    return _model
+
+
+def embed_query(text):
+
+    return next(iter(get_model().embed([text]))).tolist()
 
 # ========================================
 # RETRIEVE CHUNKS
@@ -61,7 +86,7 @@ def retrieve_chunks(
     # QUERY EMBEDDING
     # =====================================
 
-    query_embedding = model.encode(query).tolist()
+    query_embedding = embed_query(query)
 
     # =====================================
     # METADATA FILTER
