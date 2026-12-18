@@ -1,8 +1,8 @@
-const BASE_URL = "http://127.0.0.1:8000";
+import { API_URL } from "../config";
 
 export const askAI = async (sessionId, query) => {
 
-    const response = await fetch(`${BASE_URL}/ask-ai`, {
+    const response = await fetch(`${API_URL}/ask-ai`, {
 
         method: "POST",
 
@@ -26,7 +26,7 @@ export const askAI = async (sessionId, query) => {
 
 export const detectConflict = async (query) => {
 
-    const response = await fetch(`${BASE_URL}/detect-conflict`, {
+    const response = await fetch(`${API_URL}/detect-conflict`, {
 
         method: "POST",
 
