@@ -1,12 +1,27 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { detectConflict } from "../services/api";
+import SourceCards, { RawResponse } from "../components/SourceCards";
+import { orderSources, shortSnippet } from "../utils/sources";
 import "../styles/conflict.css";
+
+const NO_PROVISION_TEXT =
+  "No matching RBI provision found in the retrieved evidence.";
+
+const hasText = (v) => typeof v === "string" && v.trim().length > 0;
 
 const ConflictDetection = () => {
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  const resultsRef = useRef(null);
+
+  // Bring each new result into view, starting at its top.
+  useEffect(() => {
+    if (result && resultsRef.current) {
+      resultsRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [result]);
 
   const handleConflictCheck = async () => {
     if (!query.trim()) {
@@ -17,10 +32,9 @@ const ConflictDetection = () => {
     try {
       setLoading(true);
       setError("");
+      setResult(null);
 
       const response = await detectConflict(query);
-
-      console.log("Conflict Response:", response);
 
       setResult(response);
     } catch (err) {
@@ -97,224 +111,231 @@ const ConflictDetection = () => {
 
       {/* RESULTS */}
 
-      {result && !loading && (
-        <section className="results-section">
-          {/* SUMMARY */}
+      {result && !loading && (() => {
+        const sources = result.source_evidence || [];
+        const topSource = orderSources(sources)[0];
+        const rbiText = hasText(result.rbi_position)
+          ? result.rbi_position
+          : hasText(result.rbi_requirement)
+          ? result.rbi_requirement
+          : "";
+        const policyText = hasText(result.internal_policy_position)
+          ? result.internal_policy_position
+          : hasText(result.policy_requirement)
+          ? result.policy_requirement
+          : "";
+        const hasProvision =
+          hasText(result.applicable_provision_quote) || hasText(result.comparison);
 
-          <div
-            className={`summary-banner ${
-              result.conflict_detected ||
-              result.classification === "UNCLEAR"
-                ? "has-conflict"
-                : "no-conflict"
-            }`}
-          >
-            <div className="summary-icon">
-              {result.conflict_detected
-                ? "!"
-                : result.classification === "UNCLEAR"
-                ? "?"
-                : "✓"}
-            </div>
+        return (
+          <section className="results-section results-anchor" ref={resultsRef}>
+            {/* SUMMARY */}
 
-            <div>
-              <h3>
-                {result.conflict_detected
-                  ? "Potential Conflict Detected"
-                  : result.classification === "UNCLEAR"
-                  ? "Unable to Determine: Manual Review Needed"
-                  : result.classification === "STRICTER"
-                  ? "No Conflict: Internal Policy Is Stricter"
-                  : result.classification === "ALIGNED"
-                  ? "No Conflict: Aligned with RBI"
-                  : "No Major Conflicts Found"}
-              </h3>
-
-              <p>{result.reason}</p>
-
-              {result.classification && (
-                <p style={{ marginTop: "8px", fontSize: "13px", fontWeight: 600 }}>
-                  Classification: {result.classification}
-                  {result.needs_review ? " · Manual review required" : ""}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* MANUAL REVIEW NOTICE */}
-
-          {result.needs_review && (
             <div
-              className="glass-card"
-              style={{ marginTop: "20px", borderLeft: "4px solid #f59e0b" }}
+              className={`summary-banner ${
+                result.conflict_detected || result.classification === "UNCLEAR"
+                  ? "has-conflict"
+                  : "no-conflict"
+              }`}
             >
-              <h3>Manual Review Required</h3>
-              <p>
-                {result.validation_errors?.length
-                  ? "The model response failed validation, so no compliance conclusion was drawn."
-                  : "The retrieved RBI evidence was insufficient or ambiguous for this clause."}{" "}
-                A compliance officer should compare the clause with the RBI Master Direction directly.
-              </p>
-              {result.validation_errors?.length > 0 && (
-                <ul style={{ marginTop: "8px", fontSize: "13px" }}>
-                  {result.validation_errors.map((e, i) => (
-                    <li key={i}>{e}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
+              <div className="summary-icon">
+                {result.conflict_detected
+                  ? "!"
+                  : result.classification === "UNCLEAR"
+                  ? "?"
+                  : "✓"}
+              </div>
 
-          {/* MAIN GRID */}
+              <div>
+                <h3>
+                  {result.conflict_detected
+                    ? "Potential Conflict Detected"
+                    : result.classification === "UNCLEAR"
+                    ? "Unable to Determine: Manual Review Needed"
+                    : result.classification === "STRICTER"
+                    ? "No Conflict: Internal Policy Is Stricter"
+                    : result.classification === "ALIGNED"
+                    ? "No Conflict: Aligned with RBI"
+                    : "No Major Conflicts Found"}
+                </h3>
 
-          <div className="analysis-grid">
-            {/* COMPARISON */}
+                {hasText(result.reason) && <p>{result.reason}</p>}
 
-            <div className="glass-card">
-              <div className="card-top">
-                <h3>Detailed Comparison</h3>
-
-                {result.risk_level && (
-                  <span
-                    className={`severity-badge ${getSeverityClass(
-                      result.risk_level
-                    )}`}
-                  >
-                    {result.risk_level} Risk
-                  </span>
+                {result.classification && (
+                  <p style={{ marginTop: "8px", fontSize: "13px", fontWeight: 600 }}>
+                    Classification: {result.classification}
+                    {result.needs_review ? " · Manual review required" : ""}
+                  </p>
                 )}
               </div>
-
-              <div className="comparison-layout">
-                {/* INTERNAL POLICY */}
-
-                <div>
-                  <div className="section-label">
-                    Internal Policy
-                  </div>
-
-                  <div className="content-box">
-                    {result.internal_policy_position}
-                  </div>
-                </div>
-
-                {/* DIVIDER */}
-
-                <div className="vs-divider">VS</div>
-
-                {/* Reference framework */}
-
-                <div>
-                  <div className="section-label">
-                    Reference Framework
-                  </div>
-
-                  <div className="content-box regulation">
-                    {result.rbi_position}
-                  </div>
-                </div>
-              </div>
             </div>
 
-            {/* RECOMMENDATION */}
+            {/* MANUAL REVIEW NOTICE */}
 
-            <div className="glass-card">
-              <h3>Recommendation</h3>
-
-              <div className="recommendation-list">
-                <div className="recommendation-item">
-                  <div className="rec-number">1</div>
-
-                  <p>{result.recommendation}</p>
-                </div>
+            {result.needs_review && (
+              <div
+                className="glass-card"
+                style={{ marginBottom: "24px", borderLeft: "4px solid #f59e0b" }}
+              >
+                <h3>Manual Review Required</h3>
+                <p>
+                  {result.validation_errors?.length
+                    ? "The model response failed validation, so no compliance conclusion was drawn."
+                    : "The retrieved RBI evidence was insufficient or ambiguous for this clause."}{" "}
+                  A compliance officer should compare the clause with the RBI Master Direction directly.
+                </p>
+                {result.validation_errors?.length > 0 && (
+                  <ul style={{ marginTop: "8px", fontSize: "13px" }}>
+                    {result.validation_errors.map((e, i) => (
+                      <li key={i}>{e}</li>
+                    ))}
+                  </ul>
+                )}
               </div>
-            </div>
-          </div>
+            )}
 
-          {/* PROVISION AND COMPARISON */}
+            {/* MAIN GRID */}
 
-          {(result.applicable_provision_quote || result.comparison) && (
-            <div className="glass-card" style={{ marginTop: "25px" }}>
-              <h3>Applicable RBI Provision</h3>
+            <div className="analysis-grid">
+              {/* COMPARISON */}
 
-              {result.applicable_provision_quote && (
-                <blockquote
-                  className="content-box regulation"
-                  style={{ margin: "12px 0", fontStyle: "italic" }}
-                >
-                  "{result.applicable_provision_quote}"
-                  {result.cited_source_ids?.length > 0 && (
-                    <span style={{ fontStyle: "normal" }}>
-                      {" "}[{result.cited_source_ids.join(", ")}]
+              <div className="glass-card">
+                <div className="card-top">
+                  <h3>Detailed Comparison</h3>
+
+                  {result.risk_level && (
+                    <span
+                      className={`severity-badge ${getSeverityClass(result.risk_level)}`}
+                    >
+                      {result.risk_level} Risk
                     </span>
                   )}
-                </blockquote>
-              )}
+                </div>
 
-              {result.comparison && (
-                <>
-                  <div className="section-label">Comparison</div>
-                  <p>{result.comparison}</p>
-                </>
+                <div
+                  className="comparison-layout"
+                  style={policyText ? undefined : { gridTemplateColumns: "1fr" }}
+                >
+                  {/* INTERNAL POLICY */}
+
+                  {policyText && (
+                    <>
+                      <div className="compare-col">
+                        <div className="section-label">Internal Policy</div>
+                        <div className="content-box">{policyText}</div>
+                      </div>
+
+                      <div className="vs-divider">VS</div>
+                    </>
+                  )}
+
+                  {/* REFERENCE FRAMEWORK */}
+
+                  <div className="compare-col">
+                    <div className="section-label">Reference Framework</div>
+
+                    <div className="content-box regulation">
+                      {rbiText ? (
+                        rbiText
+                      ) : topSource ? (
+                        <div className="top-source">
+                          <span className="top-source-label">
+                            {topSource.cited ? "Cited source" : "Closest retrieved source"}
+                          </span>
+                          <span className="top-source-meta">
+                            [{topSource.source_id}] {topSource.document} ·{" "}
+                            {topSource.page_range}
+                            {topSource.clause_marker
+                              ? ` · clause ${topSource.clause_marker}`
+                              : ""}
+                          </span>
+                          {hasText(topSource.snippet) && (
+                            <span>{shortSnippet(topSource.snippet, 260)}</span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="fallback-text">{NO_PROVISION_TEXT}</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* RECOMMENDATION */}
+
+              {hasText(result.recommendation) && (
+                <div className="glass-card">
+                  <h3>Recommendation</h3>
+
+                  <div className="recommendation-list">
+                    <div className="recommendation-item">
+                      <div className="rec-number">1</div>
+                      <p>{result.recommendation}</p>
+                    </div>
+                  </div>
+                </div>
               )}
             </div>
-          )}
 
-          {/* CITED RBI EVIDENCE */}
+            {/* PROVISION AND COMPARISON */}
 
-          {result.source_evidence?.length > 0 && (
-            <div className="glass-card" style={{ marginTop: "25px" }}>
+            {hasProvision && (
+              <div className="glass-card result-block">
+                <h3>Applicable RBI Provision</h3>
+
+                {hasText(result.applicable_provision_quote) && (
+                  <blockquote
+                    className="content-box regulation"
+                    style={{ margin: "12px 0", fontStyle: "italic", minHeight: 0 }}
+                  >
+                    "{result.applicable_provision_quote}"
+                    {result.cited_source_ids?.length > 0 && (
+                      <span style={{ fontStyle: "normal" }}>
+                        {" "}[{result.cited_source_ids.join(", ")}]
+                      </span>
+                    )}
+                  </blockquote>
+                )}
+
+                {hasText(result.comparison) && (
+                  <>
+                    <div className="section-label">Comparison</div>
+                    <p>{result.comparison}</p>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* RETRIEVED RBI EVIDENCE */}
+
+            <div className="glass-card result-block">
               <h3>Retrieved RBI Evidence</h3>
 
-              <ul style={{ listStyle: "none", padding: 0, marginTop: "12px" }}>
-                {result.source_evidence.map((src) => (
-                  <li
-                    key={src.source_id}
-                    style={{
-                      padding: "8px 0",
-                      fontWeight: src.cited ? 700 : 400,
-                      opacity: src.cited ? 1 : 0.7,
-                    }}
-                  >
-                    [{src.source_id}] {src.document} · {src.page_range}
-                    {src.clause_marker ? ` · clause ${src.clause_marker}` : ""}
-                    {src.cited ? " · cited" : ""}
-                  </li>
-                ))}
-              </ul>
+              <SourceCards
+                sources={sources}
+                emptyText={NO_PROVISION_TEXT}
+              />
 
               {result.invalid_citations?.length > 0 && (
-                <p style={{ fontSize: "13px", color: "#b45309" }}>
+                <p className="result-note">
                   Ignored citations to sources that were not retrieved:{" "}
                   {result.invalid_citations.join(", ")}
                 </p>
               )}
 
               {result.validation_warnings?.length > 0 && (
-                <p style={{ fontSize: "13px", color: "#b45309" }}>
+                <p className="result-note">
                   Validation warnings: {result.validation_warnings.join("; ")}
                 </p>
               )}
             </div>
-          )}
 
-          {/* RAW JSON (Helpful for debugging) */}
+            {/* RAW JSON (collapsed, for debugging) */}
 
-          <div className="glass-card" style={{ marginTop: "25px" }}>
-            <h3>AI Response</h3>
-
-            <pre
-              style={{
-                whiteSpace: "pre-wrap",
-                color: "#d9d9d9",
-                fontSize: "14px",
-              }}
-            >
-              {JSON.stringify(result, null, 2)}
-            </pre>
-          </div>
-        </section>
-      )}
+            <RawResponse data={result} />
+          </section>
+        );
+      })()}
     </div>
   );
 };

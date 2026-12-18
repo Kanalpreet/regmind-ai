@@ -1,5 +1,7 @@
 from backend.retrieval.vector_retriever import retrieve_chunks
 
+from backend.retrieval.query_expansion import expand_query
+
 
 # =========================================
 # RETRIEVE CONTEXT
@@ -10,6 +12,9 @@ def dual_retrieve(
     top_k=5,
     retrieve_internal=True
 ):
+
+    # Add domain synonyms (e.g. video kyc -> V-CIP) for retrieval only.
+    query = expand_query(query)
 
     # =====================================
     # RBI RETRIEVAL

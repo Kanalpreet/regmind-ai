@@ -457,3 +457,20 @@
     color:#111827;
     font-weight:600;
 }
+/* Source evidence spans the full row; risk and evaluation sit below. */
+.meta-card.span-all {
+  grid-column: 1 / -1;
+}
+
+.meta-value {
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .meta-card {
+    padding: 22px;
+    border-radius: 22px;
+  }
+}

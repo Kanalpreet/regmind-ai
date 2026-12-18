@@ -80,8 +80,22 @@ def format_sources_for_prompt(sources):
     return "\n\n".join(blocks)
 
 
+SNIPPET_CHARS = 600
+
+
+def _snippet(text):
+    text = " ".join((text or "").split())
+    if len(text) <= SNIPPET_CHARS:
+        return text
+    return text[:SNIPPET_CHARS].rsplit(" ", 1)[0] + " ..."
+
+
 def public_source(s, cited_ids=()):
-    """Source record returned to API callers (no chunk text duplication)."""
+    """Source record returned to API callers.
+
+    `snippet` is a shortened excerpt of the retrieved chunk for display;
+    the full chunk text is not returned.
+    """
 
     return {
         "source_id": s["source_id"],
@@ -92,6 +106,7 @@ def public_source(s, cited_ids=()):
         "clause_marker": s["clause_marker"],
         "source": s["source"],
         "cited": s["source_id"] in cited_ids,
+        "snippet": _snippet(s.get("chunk_text")),
     }
 
 

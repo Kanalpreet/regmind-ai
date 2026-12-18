@@ -284,11 +284,13 @@
 
 /* GRID */
 
+/* Comparison and Recommendation stack full-width so neither
+   card is squeezed into a narrow column. */
 .analysis-grid {
 
   display: grid;
 
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
 
   gap: 24px;
 }
@@ -366,7 +368,7 @@
 
   gap: 20px;
 
-  align-items: center;
+  align-items: stretch;
 }
 
 .section-label {
@@ -390,7 +392,7 @@
 
   line-height: 1.8;
 
-  min-height: 220px;
+  min-height: 120px;
 }
 
 .content-box.regulation {
@@ -502,4 +504,39 @@
 
     font-size: 48px;
   }
+}
+/* Recommendation sits at full width; keep its text readable. */
+.recommendation-list {
+  margin-top: 18px;
+}
+
+.recommendation-item p {
+  margin: 0;
+  max-width: 85ch;
+  line-height: 1.75;
+}
+
+.result-block {
+  margin-top: 24px;
+}
+
+.compare-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.compare-col .content-box {
+  flex: 1;
+}
+
+.comparison-layout .vs-divider {
+  align-self: center;
+}
+
+@media (max-width: 768px) {
+  .summary-banner {
+    align-items: flex-start;
+    padding: 20px;
+  }
+
 }

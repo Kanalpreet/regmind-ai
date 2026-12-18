@@ -1,6 +1,7 @@
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { askAI } from "../services/api";
+import SourceCards, { RawResponse } from "../components/SourceCards";
 import "../styles/Askai.css";
 
 const AskAI = () => {
@@ -10,6 +11,14 @@ const AskAI = () => {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [sessionId] = useState(() => crypto.randomUUID());
+  const resultsRef = useRef(null);
+
+  // Bring each new result into view, starting at its top.
+  useEffect(() => {
+    if (result && resultsRef.current) {
+      resultsRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [result]);
 
   const handleAskAI = async () => {
 
@@ -22,6 +31,7 @@ const AskAI = () => {
 
       setLoading(true);
       setError("");
+      setResult(null);
 
       const response = await askAI(sessionId, query);
 
@@ -125,330 +135,171 @@ const AskAI = () => {
 
       )}
 
-     {result && !loading && (
+      {result && !loading && (
+        <section className="results-section results-anchor" ref={resultsRef}>
 
-  <section className="results-section">
+          {/* MAIN RESULT */}
 
-    {/* MAIN RESULT */}
+          <div className="result-card">
 
-    <div className="result-card">
-
-      <div className="result-top">
-
-        <div
-          className="verified-pill"
-          style={
-            result?.grounded
-              ? undefined
-              : { background: "rgba(245,158,11,0.15)", color: "#b45309" }
-          }
-          title="Grounding means the answer cites source IDs that exist in the retrieved RBI evidence. It is not a check of legal correctness."
-        >
-          {result?.grounded
-            ? `CITES ${result?.cited_source_ids?.length} RETRIEVED RBI SOURCE${result?.cited_source_ids?.length === 1 ? "" : "S"}`
-            : "NOT GROUNDED: VERIFY MANUALLY"}
-        </div>
-
-        <div
-          className={`risk-pill ${getRiskClass(
-            result?.risk_analysis?.risk_level
-          )}`}
-        >
-
-          Keyword classifier: {result?.risk_analysis?.risk_level || "Low"} risk (experimental)
-
-        </div>
-
-      </div>
-
-      {/* ANSWER */}
-
-      <div className="answer-block">
-
-        <h3>Executive Summary</h3>
-
-        <p>
-          {result?.answer}
-        </p>
-
-      </div>
-
-      {/* SUMMARY */}
-
-      {result?.summary && (
-
-        <div className="summary-box">
-
-          <h3>Compliance Summary</h3>
-
-          <p>
-            {result.summary}
-          </p>
-
-        </div> 
-
-      )}
-
-      {/* COMPLIANCE POINTS */}
-
-      {result?.compliance_points?.length > 0 && (
-
-        <div className="points-section">
-
-          <h3>
-            Key Compliance Points
-          </h3>
-
-          <div className="points-grid">
-
-            {result.compliance_points.map(
-              (point, index) => (
-
+            <div className="result-top">
               <div
-                className="point-card"
-                key={index}
+                className="verified-pill"
+                style={
+                  result.grounded
+                    ? undefined
+                    : { background: "rgba(245,158,11,0.15)", color: "#f5b25b" }
+                }
+                title="Grounding means the answer cites source IDs that exist in the retrieved RBI evidence. It is not a check of legal correctness."
               >
-
-                {point}
-
+                {result.grounded
+                  ? `CITES ${result.cited_source_ids?.length} RETRIEVED RBI SOURCE${result.cited_source_ids?.length === 1 ? "" : "S"}`
+                  : "NOT GROUNDED: VERIFY MANUALLY"}
               </div>
 
-            ))}
+              {result.risk_analysis?.risk_level && (
+                <div className={`risk-pill ${getRiskClass(result.risk_analysis.risk_level)}`}>
+                  Keyword classifier: {result.risk_analysis.risk_level} risk (experimental)
+                </div>
+              )}
+            </div>
 
-          </div>
+            {/* ANSWER */}
 
-        </div>
-
-      )}
-
-    </div>
-
-    {/* META GRID */}
-
-    <div className="meta-grid">
-
-      {/* SOURCE EVIDENCE */}
-
-<div className="meta-card">
-
-  <h3>📄 Source Evidence</h3>
-
-  <div className="sources-list">
-
-    {result?.source_evidence?.length ? (
-
-      result.source_evidence.map((item, index) => (
-
-        <div
-          className="source-item"
-          key={index}
-        >
-
-          <div className="source-dot"></div>
-
-          <div>
-
-            <p className="source-name">
-
-              {item.source === "rbi"
-                ? "🏛 Regulatory Guidance"
-                : "🏦 Internal Policy"}
-
-            </p>
-
-            <p
-              className="source-page"
-              style={{
-                fontWeight: 600,
-                color: "#0f172a",
-                marginTop: "4px"
-              }}
-            >
-              {item.source_id ? `[${item.source_id}] ` : ""}{item.document}
-              {item.cited ? " · cited in answer" : ""}
-            </p>
-
-            <p
-              style={{
-                fontSize: "13px",
-                color: "#64748b",
-                marginTop: "2px"
-              }}
-            >
-              {item.page_range ?? `Page ${item.page}`}
-              {item.clause_marker ? ` · clause ${item.clause_marker}` : ""}
-            </p>
-
-          </div>
-
-        </div>
-
-      ))
-
-    ) : (
-
-      <p>No supporting evidence available.</p>
-
-    )}
-
-  </div>
-
-  {result?.invalid_citations?.length > 0 && (
-    <p style={{ marginTop: "10px", fontSize: "13px", color: "#b45309" }}>
-      The model cited source IDs that were not retrieved and were ignored:{" "}
-      {result.invalid_citations.join(", ")}
-    </p>
-  )}
-
-  {result?.validation_errors?.length > 0 && (
-    <p style={{ marginTop: "10px", fontSize: "13px", color: "#b91c1c" }}>
-      The model response could not be validated, so it is shown as raw text.
-    </p>
-  )}
-
-</div>
-      
-
-     
-      {/* AI COMPLIANCE RISK */}
-
-  <div className="meta-card">
-
-  <h3>AI Compliance Risk Assessment</h3>
-
-  <div
-    style={{
-      display: "flex",
-      flexDirection: "column",
-      gap: "15px"
-    }}
-  >
-
-    {/* Risk Badge */}
-
-    <div
-      className={`risk-pill ${getRiskClass(
-        result?.risk_analysis?.risk_level
-      )}`}
-      style={{
-        width: "fit-content"
-      }}
-    >
-      {result?.risk_analysis?.risk_level} Risk
-    </div>
-
-    {/* SYSTEM EVALUATION */}
-
-<div className="meta-card">
-
-  <h3>📊 System Evaluation</h3>
-
-  <div className="evaluation-grid">
-
-    <div className="evaluation-row">
-      <span>Response Time</span>
-      <strong>{result?.response_time ?? "--"} sec</strong>
-    </div>
-
-    <div className="evaluation-row">
-      <span>Retrieved Chunks</span>
-      <strong>{result?.retrieved_chunks ?? "--"}</strong>
-    </div>
-
-    <div className="evaluation-row">
-      <span>Source Documents</span>
-      <strong>{result?.source_documents ?? "--"}</strong>
-    </div>
-
-    <div className="evaluation-row">
-      <span>Retrieval Method</span>
-      <strong>{result?.retrieval_method}</strong>
-    </div>
-
-    <div className="evaluation-row">
-      <span>Vector Database</span>
-      <strong>{result?.vector_database}</strong>
-    </div>
-
-    <div className="evaluation-row">
-      <span>LLM</span>
-      <strong>{result?.llm_model ?? "--"}</strong>
-    </div>
-
-    <div className="evaluation-row">
-      <span>Sources Cited</span>
-      <strong>
-        {result?.cited_source_ids?.length ?? 0} of {result?.retrieved_chunks ?? "--"}
-      </strong>
-    </div>
-
-  </div>
-
-</div>
-
-    {/* Confidence */}
-
-    <div>
-
-      <strong>Keyword Classifier Confidence (experimental)</strong>
-
-      <p
-        style={{
-          marginTop: "6px",
-          fontSize: "18px",
-          fontWeight: "600"
-        }}
-      >
-        {result?.risk_analysis?.confidence ?? 0}%
-      </p>
-
-    </div>
-
-    {/* Risk Drivers */}
-
-    <div>
-
-      <strong>Top Risk Drivers</strong>
-
-      <div
-        style={{
-          marginTop: "10px"
-        }}
-      >
-
-        {result?.risk_analysis?.risk_factors?.length ? (
-
-          result.risk_analysis.risk_factors.map(
-            (factor, index) => (
-
-              <div
-                key={index}
-                className="risk-row"
-              >
-                ✓ {factor}
+            {result.answer && (
+              <div className="answer-block">
+                <h3>Executive Summary</h3>
+                <p>{result.answer}</p>
               </div>
+            )}
 
-            )
-          )
+            {/* SUMMARY */}
 
-        ) : (
+            {result.summary && (
+              <div className="summary-box">
+                <h3>Compliance Summary</h3>
+                <p>{result.summary}</p>
+              </div>
+            )}
 
-          <p>No significant risk indicators detected.</p>
+            {/* COMPLIANCE POINTS */}
 
-        )}
+            {result.compliance_points?.length > 0 && (
+              <div className="points-section">
+                <h3>Key Compliance Points</h3>
 
-      </div>
+                <div className="points-grid">
+                  {result.compliance_points.map((point, index) => (
+                    <div className="point-card" key={index}>
+                      {point}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
-    </div>
+            {result.validation_errors?.length > 0 && (
+              <p className="result-note is-error">
+                The model response could not be validated, so it is shown as raw text.
+              </p>
+            )}
+          </div>
 
-  </div>
+          {/* META GRID */}
 
-</div>
-    </div> {/* End meta-grid */}
+          <div className="meta-grid">
 
-  </section>
+            {/* SOURCE EVIDENCE */}
 
-)}
+            <div className="meta-card span-all">
+              <h3>Source Evidence</h3>
+
+              <SourceCards
+                sources={result.source_evidence}
+                emptyText="No supporting evidence was retrieved."
+              />
+
+              {result.invalid_citations?.length > 0 && (
+                <p className="result-note">
+                  The model cited source IDs that were not retrieved and were ignored:{" "}
+                  {result.invalid_citations.join(", ")}
+                </p>
+              )}
+            </div>
+
+            {/* KEYWORD RISK CLASSIFIER */}
+
+            {result.risk_analysis && (
+              <div className="meta-card">
+                <h3>Compliance Risk (experimental)</h3>
+
+                <div className="risk-features">
+                  <div
+                    className={`risk-pill ${getRiskClass(result.risk_analysis.risk_level)}`}
+                    style={{ width: "fit-content" }}
+                  >
+                    {result.risk_analysis.risk_level || "Low"} Risk
+                  </div>
+
+                  {result.risk_analysis.confidence != null && (
+                    <div>
+                      <strong>Keyword Classifier Confidence</strong>
+                      <p className="meta-value">{result.risk_analysis.confidence}%</p>
+                    </div>
+                  )}
+
+                  <div>
+                    <strong>Top Risk Drivers</strong>
+                    <div style={{ marginTop: "10px" }}>
+                      {result.risk_analysis.risk_factors?.length ? (
+                        result.risk_analysis.risk_factors.map((factor, index) => (
+                          <div key={index} className="risk-row">
+                            ✓ {factor}
+                          </div>
+                        ))
+                      ) : (
+                        <p>No significant risk indicators detected.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* SYSTEM EVALUATION */}
+
+            <div className="meta-card">
+              <h3>System Evaluation</h3>
+
+              <div className="evaluation-grid">
+                {[
+                  ["Response Time", result.response_time != null ? `${result.response_time} sec` : null],
+                  ["Retrieved Chunks", result.retrieved_chunks],
+                  ["Source Documents", result.source_documents],
+                  ["Retrieval Method", result.retrieval_method],
+                  ["Vector Database", result.vector_database],
+                  ["LLM", result.llm_model],
+                  [
+                    "Sources Cited",
+                    `${result.cited_source_ids?.length ?? 0} of ${result.retrieved_chunks ?? "--"}`,
+                  ],
+                ]
+                  .filter(([, value]) => value !== null && value !== undefined && value !== "")
+                  .map(([label, value]) => (
+                    <div className="evaluation-row" key={label}>
+                      <span>{label}</span>
+                      <strong>{value}</strong>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          </div>
+
+          {/* RAW JSON (collapsed, for debugging) */}
+
+          <RawResponse data={result} />
+        </section>
+      )}
 
     </div>
 

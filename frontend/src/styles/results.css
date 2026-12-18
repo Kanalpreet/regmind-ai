@@ -1,0 +1,176 @@
+/* Shared result styles for /ask-ai and /conflict-detection */
+
+/* ---------- Citation cards ---------- */
+
+.citation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.citation-card {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.citation-card.is-cited {
+  border-color: rgba(108, 141, 255, 0.35);
+  background: rgba(108, 141, 255, 0.06);
+}
+
+.citation-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.citation-id {
+  flex-shrink: 0;
+  min-width: 34px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: rgba(108, 141, 255, 0.15);
+  color: #9fb4ff;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.citation-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.citation-title strong {
+  color: #f5f7fa;
+  font-size: 14px;
+}
+
+.citation-meta {
+  color: #8092af;
+  font-size: 12.5px;
+}
+
+.citation-tag {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(87, 199, 133, 0.14);
+  color: #57c785;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.citation-snippet {
+  margin: 12px 0 0;
+  color: #b7c4d8;
+  font-size: 13.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.citation-toggle {
+  margin-top: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #6c8dff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.citation-toggle:hover {
+  text-decoration: underline;
+}
+
+.citation-empty {
+  margin-top: 12px;
+  color: #8092af;
+}
+
+/* ---------- Raw response (collapsed by default) ---------- */
+
+.raw-response {
+  margin-top: 24px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.raw-response summary {
+  padding: 14px 18px;
+  color: #8092af;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+.raw-response summary:hover {
+  color: #c7d5eb;
+}
+
+.raw-response pre {
+  margin: 0;
+  padding: 0 18px 18px;
+  max-height: 420px;
+  overflow: auto;
+  color: #b7c4d8;
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Notes and fallbacks ---------- */
+
+.result-note {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #f5b25b;
+}
+
+.result-note.is-error {
+  color: #f87171;
+}
+
+.fallback-text {
+  color: #8092af;
+  font-style: italic;
+}
+
+.top-source {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.top-source-meta {
+  color: #9fb4ff;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.top-source-label {
+  color: #8092af;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Results scroll target sits below any fixed header */
+.results-anchor {
+  scroll-margin-top: 24px;
+}

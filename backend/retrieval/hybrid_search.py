@@ -4,6 +4,8 @@ from backend.retrieval.bm25_retriever import bm25_search
 
 from backend.retrieval.fusion import reciprocal_rank_fusion
 
+from backend.retrieval.query_expansion import expand_query
+
 
 # =========================================
 # HYBRID SEARCH
@@ -17,6 +19,9 @@ def hybrid_search(query, top_k=5):
     are exactly as before. top_k only limits how many fused chunks are
     returned: 5 by default; pass another number, or None for all.
     """
+
+    # Add domain synonyms (e.g. video kyc -> V-CIP) for retrieval only.
+    query = expand_query(query)
 
     # =====================================
     # VECTOR RETRIEVAL (RBI NAMESPACE)
