@@ -35,12 +35,18 @@ app = FastAPI(
 ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
-    # TODO: add the Vercel frontend URL, e.g. "https://<your-app>.vercel.app"
+    "https://regmind-ai.vercel.app",
 ]
+
+# Vercel preview/deployment URLs for this project only, e.g.
+# https://regmind-<hash>-kanalpreetk-4527s-projects.vercel.app
+# (Starlette matches the whole origin, so look-alike domains are rejected.)
+ALLOWED_ORIGIN_REGEX = r"https://regmind-[a-z0-9-]+-kanalpreetk-4527s-projects\.vercel\.app"
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=ALLOWED_ORIGIN_REGEX,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"]
