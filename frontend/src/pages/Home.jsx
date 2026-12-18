@@ -242,13 +242,6 @@ const Home = () => {
 
    
 
-      {/* Next Part Starts Here */}
-
-    </div>
-  );
-};
-
-export default Home;
       {/* ======================================================
                         QUICK ACTIONS
       ======================================================= */}
@@ -357,9 +350,9 @@ export default Home;
 
             <p>
 
-              Upload internal compliance documents and
-              automatically identify conflicts against
-              RBI regulations with explainable AI.
+              Paste an internal policy clause and classify it
+              against retrieved RBI regulations as Conflict,
+              Stricter, Aligned or Unclear, with cited evidence.
 
             </p>
 
@@ -380,3 +373,9 @@ export default Home;
         </div>
 
       </section>
+
+    </div>
+  );
+};
+
+export default Home;
