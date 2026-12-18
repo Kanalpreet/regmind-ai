@@ -17,8 +17,8 @@ const metrics = [
   {
     icon: <FileText size={24} />,
     value: "329",
-    title: "RBI Knowledge Base",
-    subtitle: "Indexed chunks of the RBI KYC Master Direction",
+    title: "Knowledge Base",
+    subtitle: "Indexed chunks of the KYC Master Direction",
   },
   {
     icon: <Database size={24} />,
@@ -34,9 +34,9 @@ const metrics = [
   },
   {
     icon: <Cpu size={24} />,
-    value: "Groq",
+    value: "120B",
     title: "AI Engine",
-    subtitle: "openai/gpt-oss-120b",
+    subtitle: "GPT-OSS-120B via Groq API",
   },
 ];
 
@@ -60,26 +60,22 @@ const Home = () => {
 
               <ShieldCheck size={16} />
 
-              <span>Enterprise Regulatory Intelligence</span>
+              <span>AI-Powered Compliance Intelligence</span>
 
             </div>
 
             <h1>
 
               AI-Powered
-              <span> Regulatory Compliance</span>
+              <span> Compliance Intelligence</span>
               <br />
-              for Modern Enterprises
+              for Smarter Policy Analysis
 
             </h1>
 
             <p>
 
-              RegMind AI enables financial institutions to
-              analyse RBI regulations, compare internal
-              compliance policies, detect conflicts, and
-              generate explainable AI-backed decisions
-              using Hybrid Retrieval and Risk Intelligence.
+              RegMind AI is an AI-powered compliance assistant that analyzes regulatory documents, compares internal policies, identifies potential compliance conflicts, and delivers evidence-backed insights using hybrid retrieval and large language models.
 
             </p>
 
@@ -137,7 +133,7 @@ const Home = () => {
 
                   <CheckCircle2 size={18} />
 
-                  <span>Groq LLM (gpt-oss-120b)</span>
+                  <span>Groq API · GPT-OSS-120B</span>
 
                 </div>
 
@@ -161,7 +157,7 @@ const Home = () => {
 
                   <CheckCircle2 size={18} />
 
-                  <span>Keyword risk classifier (experimental)</span>
+                  <span>Keyword-Based Risk Classification (Experimental)</span>
 
                 </div>
 
@@ -175,7 +171,7 @@ const Home = () => {
 
                   <strong>329</strong>
 
-                  <span>RBI Chunks</span>
+                  <span>KYC Chunks</span>
 
                 </div>
 
@@ -183,7 +179,7 @@ const Home = () => {
 
                   <strong>117</strong>
 
-                  <span>Policy Chunks</span>
+                  <span>InternalPolicy Chunks</span>
 
                 </div>
 
@@ -191,7 +187,7 @@ const Home = () => {
 
                   <strong>4</strong>
 
-                  <span>Conflict Labels</span>
+                  <span>Conflict Classification Labels</span>
 
                 </div>
 
@@ -255,9 +251,7 @@ const Home = () => {
           <h2>Choose Your AI Workspace</h2>
 
           <p>
-            Start an AI-powered compliance analysis, ask regulatory
-            questions, or detect conflicts between RBI regulations
-            and internal organisational policies.
+            Explore regulatory documents, ask context-aware compliance questions, and identify potential conflicts between regulatory requirements and internal organisational policies using AI-powered analysis.
           </p>
 
         </div>
@@ -297,9 +291,7 @@ const Home = () => {
 
             <p>
 
-              Interact with RBI regulations using
-              conversational AI powered by Hybrid
-              Retrieval and source-backed reasoning.
+              Interact with regulatory documents through conversational AI. Get context-aware answers powered by hybrid retrieval, with relevant source references to support the responses.
 
             </p>
 
@@ -350,9 +342,7 @@ const Home = () => {
 
             <p>
 
-              Paste an internal policy clause and classify it
-              against retrieved RBI regulations as Conflict,
-              Stricter, Aligned or Unclear, with cited evidence.
+             Submit an internal policy clause for comparison against retrieved regulatory provisions. Identify potential conflicts, stricter requirements, aligned clauses, or cases requiring manual review, supported by cited evidence.
 
             </p>
 
