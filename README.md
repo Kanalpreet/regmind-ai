@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>
-    A retrieval-augmented compliance assistant that answers questions about the RBI KYC Master
+    A retrieval-augmented compliance assistant that answers questions about the KYC Master
     Direction and checks internal policy clauses against it, with cited, validated evidence.
   </strong>
 </p>
@@ -64,7 +64,7 @@ does the RBI regulation actually require*, and *does our internal policy meet it
 107-page Master Direction for every question is slow, and generic chatbots answer confidently
 without showing where the rule comes from.
 
-RegMind AI answers both questions from the **RBI Master Direction on KYC** itself. Every
+RegMind AI answers both questions from the ** Master Direction on KYC** itself. Every
 statement cites the retrieved passage it relies on (`[S1]`, `[S2]`, …) with its page range, and
 every model response is validated against the retrieved evidence before it is shown. When the
 output cannot be verified, the system says *manual review required* instead of giving a false
